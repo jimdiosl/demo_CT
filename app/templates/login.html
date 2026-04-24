@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-layout">
+  <section class="poster card poster-card">
+    <div class="eyebrow">CONFERENCIA</div>
+    <div class="brand-box">EKOPARTY</div>
+    <h1>FUTURO HACKER</h1>
+    <div class="city">LIMA</div>
+    <ul class="event-list">
+      <li>{{ event_info.date }}</li>
+      <li>{{ event_info.time }}</li>
+      <li>{{ event_info.location }}</li>
+    </ul>
+    <div class="section-title">PLATAFORMA CTF ONLINE</div>
+    <p>Ambiente 100% web, sin máquinas virtuales ni sandboxes locales. Desafíos desplegados en una sola aplicación para abrir rápido y desde cualquier navegador.</p>
+    <div class="checklist">
+      <span>15 retos seleccionados</span>
+      <span>Top temas priorizados</span>
+      <span>Entorno estable en la nube</span>
+      <span>Ranking, pistas y panel profesor</span>
+    </div>
+    <div class="mini-table">
+      <div><strong>Total flags</strong><span>15</span></div>
+      <div><strong>Puntaje máximo</strong><span>2100</span></div>
+      <div><strong>Despliegue</strong><span>&lt; 2 min aprox.</span></div>
+    </div>
+  </section>
+
+  <section class="auth-panel card">
+    <div class="topbar">
+      <div class="logo-mark">✦</div>
+      <div>
+        <div class="logo-title">CTF</div>
+        <div class="logo-sub">Futuro Hacker</div>
+      </div>
+    </div>
+    <h2>Iniciar sesión</h2>
+    <p class="muted">Tema visual oscuro, enfoque Ulima + Ekoparty y una sola app web para reducir tiempos de despliegue.</p>
+    <form method="post" class="stack gap-md">
+      <label>Usuario
+        <input name="username" placeholder="teacher o alumno1" required>
+      </label>
+      <label>Contraseña
+        <input name="password" type="password" placeholder="••••••••" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+
+    <div class="divider"></div>
+
+    <h3>Registrar estudiante</h3>
+    <form method="post" action="{{ url_for('register') }}" class="stack gap-sm">
+      <label>Nuevo usuario
+        <input name="username" placeholder="nuevo_alumno" required>
+      </label>
+      <label>Nueva contraseña
+        <input name="password" type="password" placeholder="mínimo 6 caracteres" required>
+      </label>
+      <button class="btn" type="submit">Crear cuenta</button>
+    </form>
+
+<!--    <div class="demo-box">
+      <strong>Credenciales demo</strong>
+      <div>Profesor: <code>teacher / professor123</code></div>
+      <div>Alumno: <code>alumno1 / student123</code></div>
+    </div>-->
+  </section>
+</div>
+{% endblock %}

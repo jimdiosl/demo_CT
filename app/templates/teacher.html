@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="detail-shell">
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Volver al dashboard</a>
+  <section class="card detail-card">
+    <h1>Panel del profesor</h1>
+    <p class="muted">Resumen de soluciones y enfoque pedagógico para soporte durante el evento.</p>
+    <div class="teacher-list">
+      {% for challenge in challenges %}
+      <article class="teacher-item">
+        <div class="section-head">
+          <h3>{{ challenge.code }} · {{ challenge.title }}</h3>
+          <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
+        </div>
+        <p><strong>Objetivo:</strong> {{ challenge.objective }}</p>
+        <p><strong>Pista orientadora:</strong> {{ challenge.hint }}</p>
+        <p><strong>Solución resumida:</strong> {{ challenge.solution }}</p>
+        <p><strong>Flag:</strong> <code>{{ challenge.flag }}</code></p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

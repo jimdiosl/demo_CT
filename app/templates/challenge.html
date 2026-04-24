@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="detail-shell">
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Volver al dashboard</a>
+  <section class="card detail-card">
+    <div class="detail-head">
+      <div>
+        <div class="challenge-meta">{{ challenge.code }} · {{ challenge.category }}</div>
+        <h1>{{ challenge.title }}</h1>
+        <p>{{ challenge.summary }}</p>
+      </div>
+      <div class="detail-side">
+        <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
+        <strong>{{ challenge.points }} pts</strong>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <h3>Objetivo</h3>
+        <p>{{ challenge.objective }}</p>
+        <h3>Escenario del reto</h3>
+        <div class="code-box">{{ challenge.content }}</div>
+        <h3>Pista</h3>
+        <div class="hint-box">{{ challenge.hint }}</div>
+      </div>
+      <div>
+        <h3>Enviar flag</h3>
+        {% if already_solved %}
+          <div class="hint-box success-box">Ya resolviste este desafío. Puedes revisarlo otra vez, pero no sumará más puntos.</div>
+        {% endif %}
+        <form method="post" class="stack gap-md">
+          <label>Flag
+            <input name="flag" placeholder="flag{...}" required>
+          </label>
+          <button class="btn btn-primary" type="submit">Validar flag</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

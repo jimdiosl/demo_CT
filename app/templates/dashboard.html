@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-grid">
+  <aside class="sidebar card">
+    <div class="topbar">
+      <div class="logo-mark">✦</div>
+      <div>
+        <div class="logo-title">CTF</div>
+        <div class="logo-sub">Futuro Hacker</div>
+      </div>
+    </div>
+    <nav class="menu">
+      <a class="active" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="#retos">Desafíos</a>
+      <a href="#ranking">Ranking</a>
+      {% if session.role == 'teacher' %}<a href="{{ url_for('teacher_panel') }}">Panel profesor</a>{% endif %}
+      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+    <div class="sidebar-note">
+      <h4>15 flags disponibles</h4>
+      <p>Se priorizaron temas web, explotación, lógica y OSINT. Todo el evento corre en una sola aplicación.</p>
+    </div>
+  </aside>
+
+  <main class="content-area">
+    <section class="hero card">
+      <div>
+        <h1>¡Hola, {{ stats.username }}! 👋</h1>
+        <p>Continúa resolviendo retos y captura todas las flags del evento.</p>
+      </div>
+      <div class="hero-badges">
+        <span>{{ event_info.conference }}</span>
+        <span>{{ event_info.city }}</span>
+        <span>100% web</span>
+      </div>
+    </section>
+
+    <section class="metric-row">
+      <div class="metric card"><span>Puntos totales</span><strong>{{ stats.score }}</strong></div>
+      <div class="metric card"><span>Flags capturadas</span><strong>{{ stats.solved }} / {{ stats.total_challenges }}</strong></div>
+      <div class="metric card"><span>Progreso</span><strong>{{ stats.progress }}%</strong></div>
+      <div class="metric card"><span>Puntaje máximo</span><strong>{{ stats.max_points }}</strong></div>
+    </section>
+
+    <section class="split-grid">
+      <div class="card">
+        <h3>Progreso por categoría</h3>
+        {% for item in category_progress %}
+          <div class="progress-row">
+            <div class="progress-label"><span>{{ item.category }}</span><span>{{ item.solved }}/{{ item.total }}</span></div>
+            <div class="progress-bar"><i style="width: {{ item.percent }}%"></i></div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="card">
+        <h3>Actividad reciente</h3>
+        <div class="activity-list">
+          {% for item in recent_activity %}
+            <div class="activity-item">
+              <div>
+                <strong>{{ item.username }}</strong> capturó <span>{{ item.title }}</span>
+              </div>
+              <div class="activity-meta">+{{ item.points }} pts</div>
+            </div>
+          {% else %}
+            <p class="muted">Aún no hay actividad registrada.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="retos">
+      <div class="section-head">
+        <h3>Desafíos destacados</h3>
+        <span class="muted">Misma línea gráfica en todos los sitios y retos.</span>
+      </div>
+      <div class="challenge-grid">
+        {% for challenge in challenges %}
+          <article class="challenge-card">
+            <div class="card-top">
+              <h4>{{ challenge.title }}</h4>
+              <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
+            </div>
+            <div class="challenge-meta">{{ challenge.code }} · {{ challenge.category }}</div>
+            <p>{{ challenge.summary }}</p>
+            <div class="challenge-footer">
+              <span>{{ challenge.points }} pts</span>
+              <a class="btn btn-small {% if challenge.slug in solved_slugs %}btn-success{% endif %}" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">
+                {% if challenge.slug in solved_slugs %}Resuelto{% else %}Ver desafío{% endif %}
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <aside class="rightbar">
+    <section class="card" id="ranking">
+      <div class="section-head">
+        <h3>Ranking</h3>
+      </div>
+      <div class="ranking-list">
+        {% for row in scoreboard %}
+        <div class="ranking-item {% if row.username == stats.username %}is-me{% endif %}">
+          <span>#{{ loop.index }}</span>
+          <span>{{ row.username }}</span>
+          <strong>{{ row.score }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Ayuda rápida</h3>
+      <p>Usa las pistas dentro de cada reto. El panel del profesor incluye soluciones resumidas para revisión y soporte.</p>
+      <a class="btn btn-primary full" href="#retos">Ir a retos</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}
