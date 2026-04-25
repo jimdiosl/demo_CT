@@ -17,15 +17,15 @@
 
     <div class="detail-grid">
       <div>
-        <h3>Objetivo</h3>
+        <h4>OBJETIVO</h4>
         <p>{{ challenge.objective }}</p>
-        <h3>Escenario del reto</h3>
+        <h4 style="margin-top: 24px;">ESCENARIO DEL RETO</h4>
         <div class="code-box">{{ challenge.content }}</div>
-        <h3>Pista</h3>
+        <h4 style="margin-top: 24px;">PISTA</h4>
         <div class="hint-box">{{ challenge.hint }}</div>
       </div>
       <div>
-        <h3>Enviar flag</h3>
+        <h4>ENVIAR FLAG</h4>
         {% if already_solved %}
           <div class="hint-box success-box">Ya resolviste este desafío. Puedes revisarlo otra vez, pero no sumará más puntos.</div>
         {% endif %}
