@@ -1,0 +1,11 @@
+/* ========================================
+   TEACHER PANEL
+   ======================================== */
+.teacher-list { display: grid; gap: 16px; }
+
+.teacher-item {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}

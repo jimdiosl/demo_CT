@@ -1,198 +1,309 @@
 {% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
 {% block content %}
-<div class="dashboard-grid">
-  <aside class="sidebar card">
-    <div class="topbar">
-      <div class="logo-mark">✦</div>
-      <div>
-        <div class="logo-title">CTF</div>
-        <div class="logo-sub">Futuro Hacker</div>
+<div class="dashboard-wrapper">
+  <!-- TOP NAV BAR -->
+  <header class="topnav card">
+    <div class="topnav-left">
+      <button class="hamburger-btn">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><rect width="18" height="2" rx="1" fill="currentColor"/><rect y="6" width="18" height="2" rx="1" fill="currentColor"/><rect y="12" width="18" height="2" rx="1" fill="currentColor"/></svg>
+      </button>
+      <div class="topnav-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="12,2 15,8.5 22,9.3 17,14.1 18.4,21 12,17.8 5.6,21 7,14.1 2,9.3 9,8.5" fill="var(--orange)" stroke="var(--orange)" stroke-width="1" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="logo-title">CTF</div>
+          <div class="logo-sub">FUTURO HACKER</div>
+        </div>
       </div>
     </div>
-    <nav class="menu">
-      <a class="active" href="{{ url_for('dashboard') }}">📊 Dashboard</a>
-      <a href="#retos">🎯 Desafios</a>
-      <a href="#ranking">🏆 Ranking</a>
-      <a href="#perfil">👤 Mi Perfil</a>
-      <a href="#pistas">💡 Pistas</a>
-      <a href="#reglas">📋 Reglas</a>
-      <a href="#contacto">📧 Contacto</a>
-      {% if session.role == 'teacher' %}<a href="{{ url_for('teacher_panel') }}">👨‍🏫 Panel profesor</a>{% endif %}
-      <a href="{{ url_for('logout') }}">🚪 Cerrar sesión</a>
-    </nav>
-    <div class="sidebar-note">
-      <h4>15 flags disponibles</h4>
-      <p>Se priorizaron temas web, explotación, lógica y OSINT. Todo el evento corre en una sola aplicación.</p>
+    <div class="topnav-right">
+      <button class="icon-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="user-pill">
+        <div class="user-avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div>
+          <div class="user-name">{{ stats.username }}</div>
+          <div class="user-pts">{{ stats.score }} pts</div>
+        </div>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
     </div>
-  </aside>
+  </header>
 
-  <main class="content-area">
-    <section class="hero card">
-      <div>
-        <h1>¡Hola, {{ stats.username }}! 👋</h1>
-        <p>Continúa resolviendo retos y captura todas las flags del evento.</p>
-      </div>
-      <div class="hero-badges">
-        <span>{{ event_info.conference }}</span>
-        <span>{{ event_info.city }}</span>
-        <span>100% web</span>
-      </div>
-    </section>
+  <div class="dashboard-grid">
+    <!-- SIDEBAR -->
+    <aside class="sidebar card">
+      <nav class="menu">
+        <a class="active" href="{{ url_for('dashboard') }}">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg></span>
+          Dashboard
+        </a>
+        <a href="#retos">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
+          Desafios
+        </a>
+        <a href="#ranking">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Ranking
+        </a>
+        <a href="#perfil">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg></span>
+          Mi Perfil
+        </a>
+        <a href="#pistas">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          Pistas
+        </a>
+        <a href="#reglas">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Reglas
+        </a>
+        <a href="#contacto">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/></svg></span>
+          Contacto
+        </a>
+        {% if session.role == 'teacher' %}
+        <a href="{{ url_for('teacher_panel') }}">
+          <span class="menu-icon">👨‍🏫</span>
+          Panel profesor
+        </a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">
+          <span class="menu-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Cerrar sesión
+        </a>
+      </nav>
+    </aside>
 
-    <section class="metric-row">
-      <div class="metric card">
-        <span>PUNTOS TOTALES</span>
-        <strong>{{ stats.score }}</strong>
-      </div>
-      <div class="metric card">
-        <span>FLAGS CAPTURADAS</span>
-        <strong>{{ stats.solved }}/{{ stats.total_challenges }}</strong>
-      </div>
-      <div class="metric card">
-        <span>PROGRESO</span>
-        <strong>{{ stats.progress }}%</strong>
-      </div>
-      <div class="metric card">
-        <span>RACHA ACTUAL</span>
-        <strong>{{ stats.solved }}</strong>
-      </div>
-    </section>
+    <!-- CENTER + RIGHT WRAPPER -->
+    <div class="center-right">
 
-    <section class="split-grid">
-      <div class="card">
-        <h3>PROGRESO POR CATEGORÍA</h3>
-        {% for item in category_progress %}
-          <div class="progress-row">
-            <div class="progress-label"><span>{{ item.category }}</span><span>{{ item.solved }}/{{ item.total }} {{ item.percent }}%</span></div>
-            <div class="progress-bar"><i style="width: {{ item.percent }}%"></i></div>
+      <!-- ROW 1: HERO (full width, no rightbar) -->
+      <section class="hero card" style="grid-column: 1 / -1;">
+        <div>
+          <h1>¡Hola, {{ stats.username }}! 👋</h1>
+          <p>Continúa resolviendo retos y captura todas las flags del evento.</p>
+        </div>
+        <div class="hero-badges">
+          <span>{{ event_info.conference }}</span>
+          <span>{{ event_info.city }}</span>
+          <span>100% web</span>
+        </div>
+      </section>
+
+      <!-- ROW 2: METRICS (full width, no rightbar) -->
+      <section class="metric-row" style="grid-column: 1 / -1;">
+        <div class="metric card">
+          <span>PUNTOS TOTALES</span>
+          <strong>{{ stats.score }}</strong>
+          <div class="metric-chart">
+            <svg viewBox="0 0 80 40" preserveAspectRatio="none" width="100%" height="40">
+              <polyline points="0,35 15,30 25,28 35,20 45,18 55,12 65,8 80,5" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
-        {% endfor %}
-      </div>
-      <div class="card">
-        <h3>ACTIVIDAD RECIENTE</h3>
-        <div class="activity-list">
-          {% for item in recent_activity %}
-            <div class="activity-item">
-              <div>
-                <strong>{{ item.username }}</strong> capturó <span>{{ item.title }}</span>
-              </div>
-              <div class="activity-meta">+{{ item.points }} pts</div>
+        </div>
+        <div class="metric card metric-flags">
+          <span>FLAGS CAPTURADAS</span>
+          <strong>{{ stats.solved }}<small>/{{ stats.total_challenges }}</small></strong>
+          <div class="metric-icon-right">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke="rgba(150,165,185,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="4" y2="15" stroke="rgba(150,165,185,0.5)" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="metric card metric-progress">
+          <span>PROGRESO</span>
+          <strong>{{ stats.progress }}%</strong>
+          <div class="metric-donut">
+            <svg viewBox="0 0 44 44" width="52" height="52">
+              <circle cx="22" cy="22" r="17" fill="none" stroke="#1a2940" stroke-width="5"/>
+              <circle cx="22" cy="22" r="17" fill="none" stroke="var(--orange)" stroke-width="5"
+                stroke-dasharray="{{ (stats.progress * 106.81 / 100)|round(1) }} 106.81"
+                stroke-dashoffset="26.7"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="metric card metric-streak">
+          <span>RACHA ACTUAL</span>
+          <strong>{{ stats.solved }}</strong>
+          <div class="metric-icon-right">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="rgba(254,58,0,0.35)" stroke="var(--orange)" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: SPLIT GRID (col 1) + RANKING (col 2) -->
+      <section class="split-grid cr-main">
+        <div class="card">
+          <h3>PROGRESO POR CATEGORÍA</h3>
+          {% for item in category_progress %}
+            <div class="progress-row">
+              <div class="progress-label"><span>{{ item.category }}</span><span>{{ item.solved }}/{{ item.total }} {{ item.percent }}%</span></div>
+              <div class="progress-bar"><i style="width: {{ item.percent }}%"></i></div>
             </div>
-          {% else %}
-            <p class="muted">Aún no hay actividad registrada.</p>
           {% endfor %}
         </div>
-      </div>
-    </section>
-
-    <section class="card" id="retos">
-      <div class="section-head">
-        <h3>DESAFIOS DESTACADOS</h3>
-        <a href="#retos" class="muted">Ver todos</a>
-      </div>
-      <div class="challenge-grid">
-        {% for challenge in challenges[:4] %}
-          <article class="challenge-card">
-            <div class="card-top">
-              <h4>{{ challenge.title }}</h4>
-              <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
-            </div>
-            <div class="challenge-meta">{{ challenge.code }} · {{ challenge.category }}</div>
-            <p>{{ challenge.summary }}</p>
-            <div class="challenge-footer">
-              <span>{{ challenge.points }} pts</span>
-              <a class="btn btn-small {% if challenge.slug in solved_slugs %}btn-success{% endif %}" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">
-                {% if challenge.slug in solved_slugs %}Resuelto{% else %}Ver desafío{% endif %}
-              </a>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    </section>
-
-    {% if challenges %}
-    <section class="card detail-card" id="challenge-detail">
-      <div class="detail-head">
-        <div>
-          <h3>DESAFIO: {{ challenges[1].title|upper }}</h3>
-          <p class="muted" style="margin: 0; font-size: 13px;">{{ challenges[1].code }} · {{ challenges[1].category }}</p>
-        </div>
-        <span class="tag tag-{{ challenges[1].difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenges[1].difficulty }}</span>
-      </div>
-      
-      <div class="detail-grid">
-        <div>
-          <h4>Descripción</h4>
-          <p>{{ challenges[1].objective }}</p>
-          
-          <h4 style="margin-top: 16px;">URL DEL DESAFÍO</h4>
-          <div class="code-box" style="margin-bottom: 16px;">https://rev-url.ctf.futuroHacker.pe/command</div>
-          
-          <h4 style="margin-top: 16px;">Hints (2)</h4>
-          <p style="font-size: 13px;">{{ challenges[1].hint }}</p>
-        </div>
-        
-        <div>
-          <h4>TERMINAL WEB</h4>
-          <div class="code-box" style="margin-bottom: 16px; min-height: 200px;">$ curl try-yourself.ctf.futuroHacker.pe #8
-Trying 35.209.23.38...
-GET /ping HTTP/1.1
-Host: rev-url.ctf.futuroHacker.pe
-[...]
-
-$ id
-uid=[...] gid=[...] groups=[...](app)
-$ cat /flag.txt
-flag{rev_url_2026}</div>
-          
-          <h4 style="margin-top: 20px;">¿NECESITAS PISTAS?</h4>
-          <p style="font-size: 13px;">Usa las pistas dentro de cada reto. El panel del profesor incluye soluciones resumidas para revisión y soporte.</p>
-          <a class="btn btn-primary full" href="{{ url_for('challenge_detail', slug=challenges[1].slug) }}">8 pistas</a>
-        </div>
-      </div>
-    </section>
-    {% endif %}
-  </main>
-
-  <aside class="rightbar">
-    <section class="card">
-      <div class="section-head">
-        <h3>ACTIVIDAD RECIENTE</h3>
-      </div>
-      <div class="activity-list">
-        {% for item in recent_activity[:5] %}
-          <div class="activity-item">
-            <div>
-              <strong>{{ item.username }}</strong> capturó <span>{{ item.title }}</span>
-            </div>
-            <div class="activity-meta">+{{ item.points }} pts</div>
+        <div class="card">
+          <h3>ACTIVIDAD RECIENTE</h3>
+          <div class="activity-list">
+            {% for item in recent_activity %}
+              <div class="activity-item">
+                <div class="activity-icon-wrap">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="var(--muted)" stroke-width="2"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <div class="activity-body">
+                  <div><strong>{{ item.username }}</strong> capturó la flag de <span class="act-name">{{ item.title }}</span></div>
+                  <div class="activity-time">hace {{ (loop.index * 14 - 9)|abs }} min</div>
+                </div>
+                <div class="activity-meta">+{{ item.points }} pts</div>
+              </div>
+            {% else %}
+              <p class="muted">Aún no hay actividad registrada.</p>
+            {% endfor %}
           </div>
-        {% else %}
-          <p class="muted">Aún no hay actividad registrada.</p>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="card" id="ranking">
-      <div class="section-head">
-        <h3>RANKING</h3>
-      </div>
-      <div class="ranking-list">
-        {% for row in scoreboard[:5] %}
-        <div class="ranking-item {% if row.username == stats.username %}is-me{% endif %}">
-          <span>#{{ loop.index }}</span>
-          <span>{{ row.username }}</span>
-          <strong>{{ row.score }}</strong>
         </div>
-        {% endfor %}
-      </div>
-    </section>
+      </section>
 
-    <section class="card">
-      <h3>¿NECESITAS PISTAS?</h3>
-      <p>Usa las pistas dentro de cada reto. El panel del profesor incluye soluciones resumidas para revisión y soporte.</p>
-      <a class="btn btn-primary full" href="#retos">8 pistas</a>
-    </section>
-  </aside>
+      <!-- RANKING (col 2, rows 3-4) -->
+      <section class="card rightbar-card cr-right" id="ranking" style="grid-row: 3 / 5;">
+        <div class="section-head">
+          <h3>RANKING</h3>
+          <a href="#ranking" class="see-all">Ver completo</a>
+        </div>
+        <div class="ranking-header-row">
+          <span>#</span><span>USUARIO</span><span>PUNTOS</span>
+        </div>
+        <div class="ranking-list">
+          {% for row in scoreboard[:5] %}
+          <div class="ranking-item {% if row.username == stats.username %}is-me{% endif %}">
+            <span class="rank-pos">
+              {% if loop.index <= 3 %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="{% if loop.index == 1 %}#FFD700{% elif loop.index == 2 %}#C0C0C0{% else %}#CD7F32{% endif %}"/></svg>
+              {% endif %}
+              {{ loop.index }}
+            </span>
+            <span class="rank-name">{{ row.username }}</span>
+            <strong>{{ row.score }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- ROW 4: CHALLENGES (col 1) -->
+      <section class="card challenges-section cr-main" id="retos">
+        <div class="section-head">
+          <h3>DESAFIOS DESTACADOS</h3>
+          <a href="#retos" class="see-all">Ver todos</a>
+        </div>
+        <div class="challenge-grid">
+          {% for challenge in challenges[:4] %}
+            <article class="challenge-card">
+              <div class="card-top">
+                <div class="ch-icon-title">
+                  <div class="ch-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="16 18 22 12 16 6" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <h4>{{ challenge.title }}</h4>
+                </div>
+                <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
+              </div>
+              <div class="challenge-meta">{{ challenge.code }} · {{ challenge.category }}</div>
+              <p>{{ challenge.summary }}</p>
+              <div class="challenge-footer">
+                <span class="pts-label">{{ challenge.points }} pts</span>
+                <a class="btn btn-small {% if challenge.slug in solved_slugs %}btn-success{% endif %}" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">
+                  {% if challenge.slug in solved_slugs %}Resuelto{% else %}Ver desafío{% endif %}
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- ROW 5: DETAIL PREVIEW (col 1) + HINTS (col 2) -->
+      {% if challenges %}
+      <section class="card detail-card cr-main" id="challenge-detail">
+        <div class="detail-head">
+          <div>
+            <h3>DESAFIO: {{ challenges[1].title|upper }}</h3>
+            <p class="muted" style="margin: 0; font-size: 13px;">{{ challenges[1].code }} · {{ challenges[1].category }}</p>
+          </div>
+          <span class="tag tag-{{ challenges[1].difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenges[1].difficulty }}</span>
+        </div>
+
+        <div class="preview-tabs">
+          <button class="tab-btn active">Descripción</button>
+          <button class="tab-btn">Conexión</button>
+          <button class="tab-btn">Hints (2)</button>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <h4>Descripción</h4>
+            <p>{{ challenges[1].objective }}</p>
+            <h4 style="margin-top: 16px;">URL DEL DESAFÍO</h4>
+            <div class="url-box">
+              <span>https://rev-url.ctf.futuroHacker.pe/command</span>
+              <button class="copy-btn" title="Copiar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            <h4 style="margin-top: 16px;">Hints (2)</h4>
+            <p style="font-size: 13px; color: var(--muted);">{{ challenges[1].hint }}</p>
+          </div>
+          <div>
+            <h4>TERMINAL WEB</h4>
+            <div class="terminal-box">
+              <div class="terminal-dots-row"><span></span><span></span><span></span></div>
+              <div class="terminal-body">
+<span class="t-prompt">user@futurohacker:~$</span> nc rev-url.ctf.futurohacker.pe <span class="t-num">80</span>
+<span class="t-muted">Trying 35.199.23.38...</span>
+<span class="t-muted">Connected.</span>
+GET /ping HTTP/1.1
+Host: rev-url.ctf.futurohacker.pe
+
+<span class="t-green">[+] Working!</span>
+
+<span class="t-prompt">$</span> id
+uid=1000(app) gid=1000(app) groups=1000(app)
+<span class="t-prompt">$</span> cat /flag.txt
+<span class="t-orange">flag{rev_url_2026}</span>
+<span class="t-prompt">$</span> <span class="t-cursor">█</span></div>
+            </div>
+            <h4 style="margin-top: 20px;">¿NECESITAS PISTAS?</h4>
+            <p style="font-size: 13px; color: var(--muted);">Usa las pistas dentro de cada reto. El panel del profesor incluye soluciones resumidas para revisión y soporte.</p>
+            <a class="btn btn-primary full" href="{{ url_for('challenge_detail', slug=challenges[1].slug) }}">8 pistas</a>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- HINTS CARD (col 2, row 5) -->
+      <section class="card rightbar-card cr-right hints-card">
+        <h3>¿NECESITAS PISTAS?</h3>
+        <p>Usa tus puntos para obtener pistas que te acerquen a la solución.</p>
+        <a class="btn btn-primary full" href="#retos">Ir a pistas</a>
+      </section>
+
+    </div><!-- end center-right -->
+  </div><!-- end dashboard-grid -->
+
+  <!-- TICKER BAR -->
+  <div class="ticker-bar">
+    <div class="ticker-track">
+      <span>HACKEA</span><span class="ticker-sep">-</span>
+      <span>EXPLOTA</span><span class="ticker-sep">-</span>
+      <span>RESUELVE</span><span class="ticker-sep">-</span>
+      <span>CAPTURA LA FLAG</span><span class="ticker-sep">-</span>
+      <span>HACKEA</span><span class="ticker-sep">-</span>
+      <span>EXPLOTA</span><span class="ticker-sep">-</span>
+      <span>RESUELVE</span><span class="ticker-sep">-</span>
+      <span>CAPTURA LA FLAG</span><span class="ticker-sep">-</span>
+    </div>
+  </div>
 </div>
 {% endblock %}

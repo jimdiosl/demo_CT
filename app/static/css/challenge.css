@@ -1,0 +1,18 @@
+/* ========================================
+   CODE / HINT BOXES
+   ======================================== */
+.code-box, .hint-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: #08111d;
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+}
+
+.success-box {
+  border-color: rgba(79,209,99,0.35);
+  background: rgba(79,209,99,0.08);
+}

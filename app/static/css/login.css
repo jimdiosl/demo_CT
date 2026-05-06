@@ -1,0 +1,108 @@
+/* ========================================
+   TOPBAR LOGO
+   ======================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--orange-soft);
+  display: grid;
+  place-items: center;
+  color: var(--orange);
+  font-size: 18px;
+}
+
+.logo-title { font-weight: 800; font-size: 13px; }
+.logo-sub { color: var(--muted); font-size: 11px; }
+
+/* ========================================
+   LOGIN LAYOUT
+   ======================================== */
+.login-layout {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 22px;
+  min-height: calc(100vh - 48px);
+  padding: 12px;
+}
+
+.poster-card { padding: 34px; position: relative; overflow: hidden; }
+
+.poster-card:before {
+  content: "";
+  position: absolute;
+  inset: -30% auto auto -10%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(254,58,0,0.14), transparent 60%);
+}
+
+.auth-panel { padding: 30px; align-self: center; }
+
+.poster .eyebrow { color: var(--orange); font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
+
+.brand-box {
+  display: inline-block;
+  margin-top: 6px;
+  background: #fff;
+  color: #111;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
+.poster h1 { font-size: 58px; line-height: 0.98; margin: 18px 0 6px; font-style: italic; }
+.poster .city { color: var(--orange); font-weight: 800; font-size: 28px; margin-bottom: 18px; }
+
+.event-list { list-style: none; padding: 0; margin: 0 0 24px 0; }
+.event-list li { padding: 8px 0; color: #dbe5f4; font-size: 24px; }
+
+.section-title {
+  color: var(--orange);
+  font-weight: 800;
+  font-size: 24px;
+  margin: 18px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.checklist { display: grid; gap: 10px; margin: 18px 0 24px; }
+.checklist span {
+  border: 1px solid rgba(254,58,0,0.4);
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(254,58,0,0.05);
+}
+
+.mini-table { display: grid; gap: 10px; }
+.mini-table div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+}
+
+.demo-box {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+  color: #dfe7f5;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 900px) {
+  .poster h1 { font-size: 40px; }
+  .event-list li { font-size: 20px; }
+  .login-layout { grid-template-columns: 1fr; }
+}
