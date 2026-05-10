@@ -1,539 +1,185 @@
 {% extends 'base.html' %}
-{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/progress.css') }}">{% endblock %}
+
 {% block content %}
-<div class="dash-root">
+<!-- Jumbotron-style header -->
+<div class="py-4 mb-4" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+  <div class="container-lg">
+    <h1 class="mb-2" style="color: #f0f4fb;">Mi Progreso</h1>
+    <p style="color: #c4d4ea; margin: 0; font-size: 14px;">Seguimiento personal · {{ event_info.conference }} · {{ event_info.date }}</p>
+  </div>
+</div>
 
-  {# ── TOP NAV ── #}
-  <header class="topnav card">
-    <div class="topnav-left">
-      <button class="hamburger-btn" aria-label="Menú">
-        <svg width="16" height="12" viewBox="0 0 18 14" fill="none">
-          <rect width="18" height="2" rx="1" fill="currentColor"/>
-          <rect y="6" width="14" height="2" rx="1" fill="currentColor"/>
-          <rect y="12" width="18" height="2" rx="1" fill="currentColor"/>
-        </svg>
-      </button>
-      <div class="topnav-logo">
-        <div class="logo-wordmark">
-          <span class="logo-title">CTF</span>
-          <span class="logo-sub">FUTURO HACKER</span>
+<div class="container-lg pb-5">
+  <!-- Key metrics -->
+  <div class="row text-center mb-5">
+    <div class="col-md-3 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted small mb-2">PUNTOS TOTALES</h6>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">{{ stats.score }}</p>
         </div>
       </div>
     </div>
-    <div class="topnav-right">
-      <button class="icon-btn" aria-label="Notificaciones">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-      <div class="user-pill">
-        <div class="user-avatar">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
-          </svg>
+    <div class="col-md-3 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted small mb-2">FLAGS CAPTURADAS</h6>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">{{ stats.solved }}<small style="font-size: 0.5em;">/{{ stats.total_challenges }}</small></p>
         </div>
-        <div class="user-info">
-          <span class="user-name">{{ stats.username }}</span>
-          <span class="user-pts">{{ stats.score }} pts</span>
-        </div>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
-          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
       </div>
     </div>
-  </header>
-
-  {# ── BODY ── #}
-  <div class="dash-body">
-
-    {# ── SIDEBAR ── #}
-    <aside class="sidebar card">
-      <div class="sidebar-section">
-        <span class="sidebar-label">Navegación</span>
-        <nav class="menu">
-          <a class="menu-item" href="{{ url_for('dashboard') }}">
-            <span class="menu-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
-                <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
-                <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
-                <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
-              </svg>
-            </span>
-            Dashboard
-          </a>
-          <a class="menu-item" href="{{ url_for('challenges') }}">
-            <span class="menu-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
-              </svg>
-            </span>
-            Desafíos
-          </a>
-          <a class="menu-item" href="{{ url_for('ranking') }}">
-            <span class="menu-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <polyline points="22,12 18,12 15,21 9,3 6,12 2,12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            Ranking
-          </a>
-          <a class="menu-item active" href="{{ url_for('progress') }}">
-            <span class="menu-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M12 20V10M18 20V4M6 20v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </span>
-            Mi Progreso
-          </a>
-        </nav>
-      </div>
-
-      <div class="sidebar-divider"></div>
-
-      {% if session.role == 'teacher' %}
-      <div class="sidebar-section">
-        <span class="sidebar-label">Profesor</span>
-        <nav class="menu">
-          <a class="menu-item" href="{{ url_for('teacher_panel') }}">
-            <span class="menu-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            Panel Profesor
-          </a>
-        </nav>
-      </div>
-      <div class="sidebar-divider"></div>
-      {% endif %}
-
-      <nav class="menu">
-        <a class="menu-item danger" href="{{ url_for('logout') }}">
-          <span class="menu-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          Cerrar sesión
-        </a>
-      </nav>
-    </aside>
-
-    {# ── MAIN ── #}
-    <main class="dash-main">
-
-      {# Page header #}
-      <div class="pg-header card">
-        <div class="pg-header-left">
-          <h1>Mi Progreso</h1>
-          <p>Seguimiento personal · {{ event_info.conference }} · {{ event_info.date }}</p>
-        </div>
-        <div class="pg-header-rank">
-          <span class="pg-rank-num">#{{ my_rank }}</span>
-          <span class="pg-rank-lbl">de {{ total_participants }}</span>
+    <div class="col-md-3 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted small mb-2">PROGRESO</h6>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">{{ stats.progress }}%</p>
         </div>
       </div>
-
-      {# Key metrics #}
-      <div class="metric-row">
-        <div class="metric card">
-          <span class="metric-label">Puntos totales</span>
-          <div class="metric-value">{{ stats.score }}</div>
-          <div class="metric-chart">
-            <svg viewBox="0 0 80 40" preserveAspectRatio="none" width="100%" height="36">
-              <polyline points="0,36 15,30 28,26 40,18 52,14 65,8 80,4"
-                fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="metric card">
-          <span class="metric-label">Flags capturadas</span>
-          <div class="metric-value">{{ stats.solved }}<small>/{{ stats.total_challenges }}</small></div>
-          <div class="metric-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
-                stroke="rgba(101,219,114,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="4" y1="22" x2="4" y2="15" stroke="rgba(101,219,114,0.4)" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="metric card">
-          <span class="metric-label">Progreso</span>
-          <div class="metric-value">{{ stats.progress }}%</div>
-          <div class="metric-donut">
-            <svg viewBox="0 0 44 44" width="50" height="50">
-              <circle cx="22" cy="22" r="17" fill="none" stroke="#1a2940" stroke-width="5"/>
-              <circle cx="22" cy="22" r="17" fill="none" stroke="var(--orange)" stroke-width="5"
-                stroke-dasharray="{{ (stats.progress * 106.81 / 100)|round(1) }} 106.81"
-                stroke-dashoffset="26.7" stroke-linecap="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="metric card">
-          <span class="metric-label">Posición global</span>
-          <div class="metric-value">#{{ my_rank }}</div>
-          <div class="metric-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-              <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"
-                stroke="rgba(74,125,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted small mb-2">POSICIÓN</h6>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">#{{ my_rank }}<small style="font-size: 0.5em;">de {{ total_participants }}</small></p>
         </div>
       </div>
-
-      {# Category progress — enhanced #}
-      <section class="panel card pg-cat-section">
-        <span class="panel-title">Progreso por categoría</span>
-        <div class="pg-cat-grid">
-          {% for item in category_progress %}
-          <div class="pg-cat-card {% if item.solved == item.total %}pg-cat-done{% endif %}">
-            <div class="pg-cat-top">
-              <span class="pg-cat-name">{{ item.category }}</span>
-              {% if item.solved == item.total %}
-              <span class="tag tag-solved">Completo</span>
-              {% else %}
-              <span class="pg-cat-frac">{{ item.solved }}/{{ item.total }}</span>
-              {% endif %}
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill {% if item.solved == item.total %}progress-fill-done{% endif %}"
-                   style="width: {{ item.percent }}%"></div>
-            </div>
-            <div class="pg-cat-footer">
-              <span class="pg-cat-pct">{{ item.percent }}%</span>
-              <span class="pg-cat-pending">
-                {% if item.solved < item.total %}
-                  {{ item.total - item.solved }} pendiente{{ 's' if item.total - item.solved != 1 else '' }}
-                {% else %}
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                    <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  Categoría completa
-                {% endif %}
-              </span>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-      </section>
-
-      {# Flag history timeline #}
-      <section class="panel card">
-        <div class="section-header">
-          <span class="panel-title">Historial de flags</span>
-          <span class="pg-count-badge">{{ solved|length }} capturada{{ 's' if solved|length != 1 else '' }}</span>
-        </div>
-        {% if solved %}
-        <div class="pg-timeline">
-          {% for ch in solved %}
-          <a class="pg-timeline-item" href="{{ url_for('challenge_detail', slug=ch.slug) }}">
-            <div class="pg-tl-line">
-              <div class="pg-tl-dot"></div>
-              {% if not loop.last %}<div class="pg-tl-connector"></div>{% endif %}
-            </div>
-            <div class="pg-tl-body">
-              <div class="pg-tl-top">
-                <span class="pg-tl-code">{{ ch.code }}</span>
-                <span class="pg-tl-title">{{ ch.title }}</span>
-                <span class="tag tag-{{ ch.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">
-                  {{ ch.difficulty }}
-                </span>
-                <span class="pg-tl-pts">+{{ ch.points }} pts</span>
-              </div>
-              <div class="pg-tl-meta">
-                <span class="pg-tl-cat">{{ ch.category }}</span>
-                <span class="pg-tl-time">{{ ch.solved_at[:16].replace('T', ' ') }}</span>
-              </div>
-            </div>
-          </a>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="pg-empty">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
-              stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <line x1="4" y1="22" x2="4" y2="15" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          <p>Aún no has capturado ninguna flag.</p>
-          <a class="btn btn-primary btn-sm" href="{{ url_for('challenges') }}">Ir a desafíos</a>
-        </div>
-        {% endif %}
-      </section>
-
-    </main>
-
-    {# ── RIGHT BAR ── #}
-    <aside class="dash-right">
-
-      {# Logros / Achievements #}
-      <div class="right-card card">
-        <div class="right-card-title">
-          Logros
-          <span class="pg-ach-count">{{ achievements|selectattr('unlocked')|list|length }}/{{ achievements|length }}</span>
-        </div>
-        <div class="pg-ach-list">
-
-          {# Primera Sangre #}
-          <div class="pg-ach {% if achievements[0].unlocked %}pg-ach-unlocked pg-ach-green{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[0].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[0].desc }}</span>
-            </div>
-            {% if achievements[0].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# En Racha #}
-          <div class="pg-ach {% if achievements[1].unlocked %}pg-ach-unlocked pg-ach-orange{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
-                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[1].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[1].desc }}</span>
-            </div>
-            {% if achievements[1].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# Imparable #}
-          <div class="pg-ach {% if achievements[2].unlocked %}pg-ach-unlocked pg-ach-orange{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[2].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[2].desc }}</span>
-            </div>
-            {% if achievements[2].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# Web Hacker #}
-          <div class="pg-ach {% if achievements[3].unlocked %}pg-ach-unlocked pg-ach-blue{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="currentColor" stroke-width="2"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[3].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[3].desc }}</span>
-            </div>
-            {% if achievements[3].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# Criptógrafo #}
-          <div class="pg-ach {% if achievements[4].unlocked %}pg-ach-unlocked pg-ach-purple{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[4].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[4].desc }}</span>
-            </div>
-            {% if achievements[4].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# Exploit Master #}
-          <div class="pg-ach {% if achievements[5].unlocked %}pg-ach-unlocked pg-ach-red{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <polyline points="4 17 10 11 4 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="12" y1="19" x2="20" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[5].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[5].desc }}</span>
-            </div>
-            {% if achievements[5].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# OSINT Hunter #}
-          <div class="pg-ach {% if achievements[6].unlocked %}pg-ach-unlocked pg-ach-yellow{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
-                <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[6].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[6].desc }}</span>
-            </div>
-            {% if achievements[6].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-          {# Maestro CTF #}
-          <div class="pg-ach {% if achievements[7].unlocked %}pg-ach-unlocked pg-ach-gold{% endif %}">
-            <div class="pg-ach-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <polygon points="12,2 15,8.5 22,9.3 17,14.1 18.4,21 12,17.8 5.6,21 7,14.1 2,9.3 9,8.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <div class="pg-ach-body">
-              <span class="pg-ach-name">{{ achievements[7].name }}</span>
-              <span class="pg-ach-desc">{{ achievements[7].desc }}</span>
-            </div>
-            {% if achievements[7].unlocked %}
-            <svg class="pg-ach-check" width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {% else %}
-            <svg class="pg-ach-lock" width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            {% endif %}
-          </div>
-
-        </div>
-      </div>
-
-      {# Next challenges to tackle #}
-      {% if unsolved %}
-      <div class="right-card card">
-        <div class="right-card-title">
-          Próximos retos
-          <a href="{{ url_for('challenges') }}">Ver todos</a>
-        </div>
-        <div class="pg-next-list">
-          {% for ch in unsolved %}
-          <a class="pg-next-item" href="{{ url_for('challenge_detail', slug=ch.slug) }}">
-            <div class="pg-next-icon">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                <polyline points="16 18 22 12 16 6" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <polyline points="8 6 2 12 8 18" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <div class="pg-next-body">
-              <span class="pg-next-title">{{ ch.title }}</span>
-              <span class="pg-next-meta">{{ ch.category }}</span>
-            </div>
-            <div class="pg-next-right">
-              <span class="pg-next-pts">{{ ch.points }}p</span>
-              <span class="tag tag-{{ ch.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">
-                {{ ch.difficulty }}
-              </span>
-            </div>
-          </a>
-          {% endfor %}
-        </div>
-      </div>
-      {% else %}
-      <div class="right-card card">
-        <div class="right-card-title">Próximos retos</div>
-        <div class="pg-all-done">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-            <polyline points="20 6 9 17 4 12" stroke="#65db72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <p>¡Completaste todos los desafíos!</p>
-        </div>
-      </div>
-      {% endif %}
-
-    </aside>
-
-  </div>{# end dash-body #}
-
-  {# ── TICKER ── #}
-  <div class="ticker-bar">
-    <div class="ticker-track">
-      <span>HACKEA</span><span class="ticker-sep"> · </span>
-      <span>EXPLOTA</span><span class="ticker-sep"> · </span>
-      <span>RESUELVE</span><span class="ticker-sep"> · </span>
-      <span>CAPTURA LA FLAG</span><span class="ticker-sep"> · </span>
-      <span>HACKEA</span><span class="ticker-sep"> · </span>
-      <span>EXPLOTA</span><span class="ticker-sep"> · </span>
-      <span>RESUELVE</span><span class="ticker-sep"> · </span>
-      <span>CAPTURA LA FLAG</span><span class="ticker-sep"> · </span>
     </div>
   </div>
 
-</div>{# end dash-root #}
+  <!-- Main content -->
+  <div class="row">
+    <!-- Left column: Category progress and timeline -->
+    <div class="col-lg-8">
+      <!-- Category progress -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Progreso por categoría</h5>
+          <div class="row">
+            {% for item in category_progress %}
+            <div class="col-md-6 mb-4">
+              <div style="padding: 16px; background: rgba(254, 58, 0, 0.05); border: 1px solid rgba(254, 58, 0, 0.2); border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                  <span style="font-weight: 600; color: #f0f4fb;">{{ item.category }}</span>
+                  {% if item.solved == item.total %}
+                  <span style="font-size: 11px; background: rgba(79, 209, 99, 0.2); color: #91f0a0; padding: 4px 8px; border-radius: 4px; font-weight: 600;">COMPLETO</span>
+                  {% else %}
+                  <span style="font-size: 11px; color: #c4d4ea;">{{ item.solved }}/{{ item.total }}</span>
+                  {% endif %}
+                </div>
+                <div style="width: 100%; height: 8px; background: rgba(0, 0, 0, 0.2); border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                  <div style="width: {{ item.percent }}%; height: 100%; background: linear-gradient(90deg, #fe3a00, #ff6b38);">
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                  <span style="color: var(--orange); font-weight: 600;">{{ item.percent }}%</span>
+                  {% if item.solved < item.total %}
+                  <span style="color: #c4d4ea;">{{ item.total - item.solved }} pendiente{{ 's' if item.total - item.solved != 1 else '' }}</span>
+                  {% else %}
+                  <span style="color: #91f0a0;">✓ Categoría completa</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Flag history timeline -->
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Historial de flags</h5>
+          {% if solved %}
+          <div style="max-height: 500px; overflow-y: auto;">
+            {% for ch in solved %}
+            <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" style="text-decoration: none; display: block; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+              <div style="display: flex; gap: 12px;">
+                <div style="min-width: 12px; margin-top: 4px;">
+                  <div style="width: 12px; height: 12px; background: var(--orange); border-radius: 50%;"></div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                    <span style="font-size: 11px; color: #7a8ea8; font-weight: 700; text-transform: uppercase;">{{ ch.code }}</span>
+                    <span style="font-weight: 600; color: #f0f4fb;">{{ ch.title }}</span>
+                    <span style="font-size: 11px; background: rgba(74, 125, 255, 0.2); color: #7aa3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600;">{{ ch.difficulty }}</span>
+                    <span style="font-size: 12px; color: var(--orange); font-weight: 600; margin-left: auto;">+{{ ch.points }} pts</span>
+                  </div>
+                  <div style="display: flex; gap: 12px; font-size: 12px; color: #c4d4ea;">
+                    <span>{{ ch.category }}</span>
+                    <span>{{ ch.solved_at[:16].replace('T', ' ') }}</span>
+                  </div>
+                </div>
+              </a>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="text-align: center; padding: 40px 20px; color: #c4d4ea;">
+            <p style="margin-bottom: 20px;">Aún no has capturado ninguna flag.</p>
+            <a href="{{ url_for('challenges') }}" class="btn btn-primary btn-sm">Ir a desafíos</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Achievements and next challenges -->
+    <div class="col-lg-4">
+      <!-- Achievements -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Logros <span style="font-size: 12px; color: #c4d4ea; font-weight: normal;">({{ achievements|selectattr('unlocked')|list|length }}/{{ achievements|length }})</span></h5>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for ach in achievements %}
+            <div style="padding: 12px; background: {% if ach.unlocked %}rgba(79, 209, 99, 0.08){% else %}rgba(0, 0, 0, 0.2){% endif %}; border: 1px solid {% if ach.unlocked %}rgba(79, 209, 99, 0.2){% else %}var(--border){% endif %}; border-radius: 8px; display: flex; gap: 12px; align-items: center;">
+              <div style="min-width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(254, 58, 0, 0.1); border-radius: 6px; color: var(--orange);">
+                {% if 'sangre' in ach.key %}✓{% elif 'racha' in ach.key %}🔥{% elif 'imparable' in ach.key %}⚡{% elif 'web' in ach.key %}🌐{% elif 'crypto' in ach.key %}🔐{% elif 'exploit' in ach.key %}💥{% elif 'osint' in ach.key %}🔍{% elif 'maestro' in ach.key %}👑{% endif %}
+              </div>
+              <div style="flex: 1;">
+                <div style="font-weight: 600; color: #f0f4fb; font-size: 13px;">{{ ach.name }}</div>
+                <div style="font-size: 11px; color: #c4d4ea;">{{ ach.desc }}</div>
+              </div>
+              {% if ach.unlocked %}
+              <span style="color: #91f0a0; font-weight: 700; font-size: 12px;">✓</span>
+              {% else %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="color: #7a8ea8;">
+                <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Next challenges -->
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Próximos retos</h5>
+          {% if unsolved %}
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for ch in unsolved %}
+            <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" style="padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; display: block; transition: all 0.2s;">
+              <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 6px;">
+                <span style="font-weight: 600; color: #f0f4fb; font-size: 13px;">{{ ch.title }}</span>
+                <span style="font-weight: 700; color: var(--orange); font-size: 12px;">{{ ch.points }}p</span>
+              </div>
+              <div style="display: flex; gap: 8px; font-size: 11px;">
+                <span style="color: #c4d4ea;">{{ ch.category }}</span>
+                <span style="background: rgba(74, 125, 255, 0.2); color: #7aa3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600;">{{ ch.difficulty }}</span>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="text-align: center; padding: 30px 20px;">
+            <p style="color: #91f0a0; font-size: 14px; margin: 0;">✓ ¡Completaste todos los desafíos!</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
