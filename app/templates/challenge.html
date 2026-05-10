@@ -272,16 +272,16 @@
 
 {% block content %}
 <!-- Breadcrumb -->
-<div class="container mt-3 mb-4">
+<div class="container-lg mt-3 mb-4">
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb mb-0">
-      <li class="breadcrumb-item"><a href="{{ url_for('challenges') }}" class="text-decoration-none">Desafíos</a></li>
-      <li class="breadcrumb-item active">{{ challenge.title }}</li>
+      <li class="breadcrumb-item"><a href="{{ url_for('challenges') }}" class="text-decoration-none" style="color: #fe3a00;">Desafíos</a></li>
+      <li class="breadcrumb-item active" style="color: #f0f4fb;">{{ challenge.title }}</li>
     </ol>
   </nav>
 </div>
 
-<div class="container pb-5">
+<div class="container-lg pb-5">
   <!-- Challenge header -->
   <div class="card challenge-card mb-4">
     <div class="row g-0">

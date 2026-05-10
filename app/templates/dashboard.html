@@ -3,16 +3,16 @@
 {% block content %}
 <!-- Welcome hero section -->
 <div class="py-5" style="background: var(--surface); border-bottom: 1px solid var(--border); text-align: center;">
-  <div class="container">
-    <h1 class="display-5 mb-3">¡Hola, {{ stats.username }}! 👋</h1>
-    <p class="lead text-muted mb-4">Continúa resolviendo desafíos y sube en el ranking</p>
+  <div class="container-lg">
+    <h1 class="display-5 mb-3" style="color: #f0f4fb;">¡Hola, {{ stats.username }}! 👋</h1>
+    <p style="color: #c4d4ea; font-size: 16px; margin-bottom: 24px;">Continúa resolviendo desafíos y sube en el ranking</p>
     <a href="{{ url_for('challenges') }}" class="btn btn-primary btn-lg">
       <i class="fas fa-puzzle-piece me-2"></i>Ver Desafíos
     </a>
   </div>
 </div>
 
-<div class="container py-5">
+<div class="container-lg py-5">
   <!-- Stats grid -->
   <div class="row mb-5 text-center">
     <div class="col-md-4 mb-3">

@@ -3,14 +3,14 @@
 {% block content %}
 <!-- Jumbotron-style header -->
 <div class="py-4 mb-4" style="background: var(--surface); border-bottom: 1px solid var(--border);">
-  <div class="container">
-    <h1 class="mb-2">Desafíos</h1>
-    <p class="text-muted mb-0">{{ stats.solved }}/{{ stats.total_challenges }} completados · {{ stats.score }} pts · {{ stats.progress }}% de progreso</p>
+  <div class="container-lg">
+    <h1 class="mb-2" style="color: #f0f4fb;">Desafíos</h1>
+    <p style="color: #c4d4ea; margin: 0; font-size: 14px;">{{ stats.solved }}/{{ stats.total_challenges }} completados · {{ stats.score }} pts · {{ stats.progress }}% de progreso</p>
   </div>
 </div>
 
 <!-- Challenges content -->
-<div class="container pb-5">
+<div class="container-lg pb-5">
   {% for category in categories %}
   <div class="mb-5">
     <h4 class="mb-3 pb-2" style="border-bottom: 2px solid var(--border);">{{ category }}</h4>

@@ -531,6 +531,33 @@ label {
   color: #7aa3ff;
 }
 
+/* Text color improvements for better visibility */
+body {
+  --bs-body-color: #f0f4fb;
+  color: #f0f4fb;
+}
+
+.text-muted {
+  color: #c4d4ea !important;
+}
+
+.text-secondary {
+  color: #c4d4ea !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #f0f4fb;
+}
+
+/* Container sizing */
+.container-lg {
+  max-width: 1000px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   body {
