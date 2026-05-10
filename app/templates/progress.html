@@ -47,9 +47,9 @@
   </div>
 
   <!-- Main content -->
-  <div class="row">
+  <div class="row" style="display: flex; gap: 20px;">
     <!-- Left column: Category progress and timeline -->
-    <div class="col-lg-8">
+    <div style="flex: 1; min-width: 0;">
       <!-- Category progress -->
       <div class="card mb-4">
         <div class="card-body">
@@ -86,11 +86,11 @@
       </div>
 
       <!-- Flag history timeline -->
-      <div class="card">
-        <div class="card-body">
+      <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+        <div class="card-body" style="display: flex; flex-direction: column; height: 100%; padding-bottom: 0;">
           <h5 class="card-title mb-4">Historial de flags <span style="font-size: 12px; color: #c4d4ea; font-weight: normal;">({{ solved|length }})</span></h5>
           {% if solved %}
-          <div style="display: flex; flex-direction: column; gap: 0;">
+          <div style="display: flex; flex-direction: column; gap: 0; flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 8px;">
             {% for ch in solved %}
             <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" style="text-decoration: none; display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); color: inherit; transition: opacity 0.2s;">
               <div style="display: flex; flex-direction: column; align-items: center; min-width: 20px; padding-top: 2px;">
@@ -115,7 +115,7 @@
             {% endfor %}
           </div>
           {% else %}
-          <div style="text-align: center; padding: 40px 20px; color: #c4d4ea;">
+          <div style="text-align: center; padding: 40px 20px; color: #c4d4ea; flex: 1; display: flex; flex-direction: column; justify-content: center;">
             <p style="margin-bottom: 20px;">Aún no has capturado ninguna flag.</p>
             <a href="{{ url_for('challenges') }}" class="btn btn-primary btn-sm">Ir a desafíos</a>
           </div>
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Right column: Achievements and next challenges -->
-    <div class="col-lg-4">
+    <div style="width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px;">
       <!-- Achievements -->
       <div class="card mb-4">
         <div class="card-body">
@@ -184,3 +184,24 @@
   </div>
 </div>
 {% endblock %}
+
+<style>
+  /* Scrollbar customization for timeline */
+  .card-body > div[style*="overflow-y"] {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(254, 58, 0, 0.3) transparent;
+  }
+  .card-body > div[style*="overflow-y"]::-webkit-scrollbar {
+    width: 6px;
+  }
+  .card-body > div[style*="overflow-y"]::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .card-body > div[style*="overflow-y"]::-webkit-scrollbar-thumb {
+    background: rgba(254, 58, 0, 0.3);
+    border-radius: 3px;
+  }
+  .card-body > div[style*="overflow-y"]::-webkit-scrollbar-thumb:hover {
+    background: rgba(254, 58, 0, 0.5);
+  }
+</style>
