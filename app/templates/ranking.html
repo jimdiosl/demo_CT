@@ -25,29 +25,55 @@ document.addEventListener('DOMContentLoaded', function() {
   if (chartContainer && typeof echarts !== 'undefined') {
     var chart = echarts.init(chartContainer, null, { renderer: 'svg' });
 
-    // Obtener datos de los primeros 10 usuarios
+    // Get progression data from server
+    var progressionData = {
+      {% for username, progression in score_progression.items() %}
+      '{{ username }}': {{ progression | tojson }},
+      {% endfor %}
+    };
+
+    // Get top 10 users in order
     var users = [
       {% for row in board[:10] %}'{{ row.username }}'{% if not loop.last %}, {% endif %}{% endfor %}
     ];
 
-    var scores = [
-      {% for row in board[:10] %}{{ row.score }}{% if not loop.last %}, {% endif %}{% endfor %}
-    ];
-
-    // Crear colores consistentes para cada usuario
+    // Create colors for users
     var colors = ['#fe3a00', '#ff6b38', '#ffa500', '#4fd163', '#65db72', '#7aa3ff', '#5a7cff', '#ffd280', '#ffb0a0', '#ff9896'];
 
-    // Crear datos de progresión para cada usuario
+    // Find max challenge count for x-axis
+    var maxChallenges = 0;
+    users.forEach(function(user) {
+      if (progressionData[user]) {
+        maxChallenges = Math.max(maxChallenges, progressionData[user].length);
+      }
+    });
+
+    // Generate x-axis labels (challenge numbers)
+    var xAxisData = [];
+    for (var i = 1; i <= maxChallenges; i++) {
+      xAxisData.push('Flag ' + i);
+    }
+    if (maxChallenges === 0) {
+      xAxisData = ['No data'];
+    }
+
+    // Create series data using real progression
     var seriesData = [];
     users.forEach(function(user, idx) {
-      var maxScore = scores[idx];
-      var progressionData = [];
-      for (var i = 0; i <= 10; i++) {
-        progressionData.push(Math.round(maxScore * (i / 10)));
+      var userProgression = progressionData[user] || [];
+      var data = [];
+
+      if (userProgression.length === 0) {
+        data = [0];
+      } else {
+        userProgression.forEach(function(point) {
+          data.push(point.score);
+        });
       }
+
       seriesData.push({
         name: user,
-        data: progressionData,
+        data: data,
         type: 'line',
         smooth: 0.3,
         symbol: 'circle',
@@ -81,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function() {
       },
       xAxis: {
         type: 'category',
-        data: ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'],
+        data: xAxisData,
         boundaryGap: false,
         axisLine: {
           show: true,
@@ -99,6 +125,8 @@ document.addEventListener('DOMContentLoaded', function() {
       },
       yAxis: {
         type: 'value',
+        name: 'Score',
+        nameTextStyle: { color: '#7a8ea8', fontSize: 12 },
         axisLine: {
           show: true,
           lineStyle: { color: '#1e2d42', width: 1 }

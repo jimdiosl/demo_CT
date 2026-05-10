@@ -314,6 +314,60 @@ def get_scoreboard() -> list[sqlite3.Row]:
     return rows
 
 
+def get_score_progression(limit: int = 10) -> dict:
+    """Get cumulative score progression over time for top N users."""
+    db = get_db()
+
+    # Get top N users
+    top_users = db.execute(
+        '''
+        SELECT u.id, u.username,
+               COALESCE(SUM(CASE WHEN s.is_correct = 1 THEN c.points ELSE 0 END), 0) total_score
+        FROM users u
+        LEFT JOIN solves s ON s.user_id = u.id
+        LEFT JOIN challenges c ON c.id = s.challenge_id
+        WHERE u.role = 'student'
+        GROUP BY u.id
+        ORDER BY total_score DESC, username ASC
+        LIMIT ?
+        ''',
+        (limit,),
+    ).fetchall()
+
+    progression_data = {}
+
+    for user in top_users:
+        user_id = user['id']
+        username = user['username']
+
+        # Get all correct solves for this user, ordered by time
+        solves = db.execute(
+            '''
+            SELECT s.created_at, c.points
+            FROM solves s
+            JOIN challenges c ON c.id = s.challenge_id
+            WHERE s.user_id = ? AND s.is_correct = 1
+            ORDER BY s.created_at ASC
+            ''',
+            (user_id,),
+        ).fetchall()
+
+        # Build progression data: accumulate scores over time
+        progression = []
+        cumulative_score = 0
+        for idx, solve in enumerate(solves):
+            cumulative_score += solve['points']
+            progression.append({
+                'timestamp': solve['created_at'],
+                'score': cumulative_score,
+                'challenge_num': idx + 1
+            })
+
+        progression_data[username] = progression
+
+    return progression_data
+
+
 def get_category_progress(user_id: int) -> list[dict]:
     db = get_db()
     rows = db.execute(
@@ -534,6 +588,8 @@ def ranking():
     ).fetchall()
     max_cat = max((r['total_solves'] for r in category_stats), default=1) or 1
 
+    score_progression = get_score_progression(10)
+
     return render_template(
         'ranking.html',
         stats=stats,
@@ -544,6 +600,7 @@ def ranking():
         top_challenge=top_challenge,
         category_stats=category_stats,
         max_cat=max_cat,
+        score_progression=score_progression,
     )
 
 
