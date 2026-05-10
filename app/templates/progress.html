@@ -88,28 +88,29 @@
       <!-- Flag history timeline -->
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title mb-4">Historial de flags</h5>
+          <h5 class="card-title mb-4">Historial de flags <span style="font-size: 12px; color: #c4d4ea; font-weight: normal;">({{ solved|length }})</span></h5>
           {% if solved %}
-          <div style="max-height: 500px; overflow-y: auto;">
+          <div style="display: flex; flex-direction: column; gap: 0;">
             {% for ch in solved %}
-            <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" style="text-decoration: none; display: block; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
-              <div style="display: flex; gap: 12px;">
-                <div style="min-width: 12px; margin-top: 4px;">
-                  <div style="width: 12px; height: 12px; background: var(--orange); border-radius: 50%;"></div>
+            <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" style="text-decoration: none; display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); color: inherit; transition: opacity 0.2s;">
+              <div style="display: flex; flex-direction: column; align-items: center; min-width: 20px; padding-top: 2px;">
+                <div style="width: 10px; height: 10px; background: var(--orange); border-radius: 50%; margin-bottom: 8px;"></div>
+                {% if not loop.last %}<div style="width: 1px; flex: 1; background: rgba(254, 58, 0, 0.2);"></div>{% endif %}
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px; flex-wrap: wrap;">
+                  <span style="font-size: 10px; color: #7a8ea8; font-weight: 700; text-transform: uppercase;">{{ ch.code }}</span>
+                  <span style="font-weight: 600; color: #f0f4fb; white-space: nowrap;">{{ ch.title }}</span>
+                  <span style="font-size: 10px; background: rgba(74, 125, 255, 0.2); color: #7aa3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600; white-space: nowrap;">{{ ch.difficulty }}</span>
                 </div>
-                <div style="flex: 1;">
-                  <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
-                    <span style="font-size: 11px; color: #7a8ea8; font-weight: 700; text-transform: uppercase;">{{ ch.code }}</span>
-                    <span style="font-weight: 600; color: #f0f4fb;">{{ ch.title }}</span>
-                    <span style="font-size: 11px; background: rgba(74, 125, 255, 0.2); color: #7aa3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600;">{{ ch.difficulty }}</span>
-                    <span style="font-size: 12px; color: var(--orange); font-weight: 600; margin-left: auto;">+{{ ch.points }} pts</span>
-                  </div>
-                  <div style="display: flex; gap: 12px; font-size: 12px; color: #c4d4ea;">
-                    <span>{{ ch.category }}</span>
-                    <span>{{ ch.solved_at[:16].replace('T', ' ') }}</span>
-                  </div>
+                <div style="display: flex; gap: 16px; font-size: 11px; color: #c4d4ea;">
+                  <span>{{ ch.category }}</span>
+                  <span>{{ ch.solved_at[:16].replace('T', ' ') }}</span>
                 </div>
-              </a>
+              </div>
+              <div style="display: flex; align-items: center; padding-top: 2px;">
+                <span style="font-size: 12px; color: var(--orange); font-weight: 700; white-space: nowrap;">+{{ ch.points }} pts</span>
+              </div>
             </a>
             {% endfor %}
           </div>
