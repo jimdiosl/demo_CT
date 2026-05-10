@@ -79,12 +79,16 @@ body {
    LAYOUT
    ======================================== */
 .navbar {
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  backdrop-filter: blur(10px);
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.navbar-dark {
+  background-color: var(--bg-secondary) !important;
+}
+
+.fixed-top {
+  z-index: 1000 !important;
 }
 
 .navbar-container {
