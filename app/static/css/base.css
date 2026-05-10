@@ -81,6 +81,8 @@ body {
 .navbar {
   background: var(--bg-secondary) !important;
   border-bottom: 1px solid var(--border) !important;
+  padding: 8px 0 !important;
+  min-height: auto !important;
 }
 
 .navbar-dark {
@@ -89,6 +91,16 @@ body {
 
 .fixed-top {
   z-index: 1000 !important;
+}
+
+.navbar-brand {
+  font-size: 1rem !important;
+  padding: 4px 0 !important;
+}
+
+.nav-link {
+  padding: 6px 12px !important;
+  font-size: 13px !important;
 }
 
 .navbar-container {
