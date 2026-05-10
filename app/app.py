@@ -315,7 +315,8 @@ def get_scoreboard() -> list[sqlite3.Row]:
 
 
 def get_score_progression(limit: int = 10) -> dict:
-    """Get cumulative score progression by percentage of flags for top N users."""
+    """Get cumulative score progression by percentage of flags for top N users.
+    Lines stop at the percentage where user completed their last flag."""
     db = get_db()
 
     # Get total number of challenges
@@ -360,18 +361,14 @@ def get_score_progression(limit: int = 10) -> dict:
             (user_id,),
         ).fetchall()
 
-        if len(solves) == 0:
-            # User has no solves
-            progression_data[username] = [0]
-            continue
-
-        # Build progression data divided into percentage segments
-        progression = [0]  # Start at 0%
+        # Build progression array with 11 elements (0%, 10%, ..., 100%)
+        progression = [None] * 11
+        progression[0] = 0  # Start at 0%
         cumulative_score = 0
 
         # Calculate score at each 10% milestone
         flags_per_segment = max(1, total_challenges / 10)
-        current_segment = 0
+        last_segment = 0
 
         for idx, solve in enumerate(solves):
             cumulative_score += solve['points']
@@ -379,15 +376,13 @@ def get_score_progression(limit: int = 10) -> dict:
             segment = int((idx + 1) / flags_per_segment)
             segment = min(segment, 10)  # Cap at segment 10 (100%)
 
-            # Fill in any skipped segments with previous scores
-            while current_segment < segment:
-                current_segment += 1
-                if current_segment < len(progression):
-                    progression[current_segment] = cumulative_score
-                else:
-                    progression.append(cumulative_score)
+            # Update progression up to current segment
+            for i in range(last_segment + 1, segment + 1):
+                progression[i] = cumulative_score
 
-        # Ensure progression is built correctly
+            last_segment = segment
+
+        # Keep None values after the last segment to cut off the line
         progression_data[username] = progression
 
     return progression_data

@@ -40,27 +40,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // Create colors for users
     var colors = ['#fe3a00', '#ff6b38', '#ffa500', '#4fd163', '#65db72', '#7aa3ff', '#5a7cff', '#ffd280', '#ffb0a0', '#ff9896'];
 
-    // All possible percentage labels
-    var allPercentages = ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
-
-    // Find max progression length to determine x-axis
-    var maxProgressionLength = 1;
-    users.forEach(function(user) {
-      if (progressionData[user]) {
-        maxProgressionLength = Math.max(maxProgressionLength, progressionData[user].length);
-      }
-    });
-
-    // Generate x-axis with only the percentages that are needed
-    var xAxisData = [];
-    for (var i = 0; i < maxProgressionLength && i < allPercentages.length; i++) {
-      xAxisData.push(allPercentages[i]);
-    }
+    // X-axis always shows 0% to 100%
+    var xAxisData = ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
 
     // Create series data using percentage-based progression
     var seriesData = [];
     users.forEach(function(user, idx) {
-      var userProgression = progressionData[user] || [0];
+      var userProgression = progressionData[user] || [0, null, null, null, null, null, null, null, null, null, null];
 
       seriesData.push({
         name: user,
