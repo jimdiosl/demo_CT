@@ -459,6 +459,156 @@ def challenge_detail(slug: str):
     return render_template('challenge.html', challenge=challenge, already_solved=already_solved)
 
 
+@app.route('/challenges')
+@login_required
+def challenges():
+    db = get_db()
+    chs = db.execute('SELECT * FROM challenges ORDER BY code ASC').fetchall()
+    stats = current_user_stats(session['user_id'])
+    scoreboard = get_scoreboard()
+    solved_slugs = {
+        row['slug'] for row in db.execute(
+            '''
+            SELECT c.slug FROM solves s JOIN challenges c ON c.id = s.challenge_id
+            WHERE s.user_id = ? AND s.is_correct = 1
+            ''',
+            (session['user_id'],),
+        ).fetchall()
+    }
+    categories = sorted({ch['category'] for ch in chs})
+    return render_template(
+        'challenges.html',
+        challenges=chs,
+        stats=stats,
+        scoreboard=scoreboard,
+        solved_slugs=solved_slugs,
+        categories=categories,
+    )
+
+
+@app.route('/ranking')
+@login_required
+def ranking():
+    db = get_db()
+    stats = current_user_stats(session['user_id'])
+    scoreboard = get_scoreboard()
+
+    max_score = stats['max_points'] or 1
+    board = []
+    for idx, row in enumerate(scoreboard, start=1):
+        score = int(row['score'])
+        board.append({
+            'rank': idx,
+            'username': row['username'],
+            'score': score,
+            'solved': int(row['solved']),
+            'is_me': row['username'] == stats['username'],
+            'pct': round(score / max_score * 100),
+        })
+
+    active = sum(1 for r in board if r['score'] > 0)
+    total_flags = db.execute(
+        'SELECT COUNT(*) cnt FROM solves WHERE is_correct = 1'
+    ).fetchone()['cnt']
+    avg_score = round(sum(r['score'] for r in board) / len(board)) if board else 0
+
+    top_challenge = db.execute(
+        '''
+        SELECT c.title, c.category, COUNT(s.id) cnt
+        FROM solves s JOIN challenges c ON c.id = s.challenge_id
+        WHERE s.is_correct = 1
+        GROUP BY c.id ORDER BY cnt DESC LIMIT 1
+        '''
+    ).fetchone()
+
+    category_stats = db.execute(
+        '''
+        SELECT c.category,
+               COUNT(DISTINCT c.id) total_challenges,
+               COUNT(s.id) total_solves
+        FROM challenges c
+        LEFT JOIN solves s ON s.challenge_id = c.id AND s.is_correct = 1
+        GROUP BY c.category
+        ORDER BY total_solves DESC
+        '''
+    ).fetchall()
+    max_cat = max((r['total_solves'] for r in category_stats), default=1) or 1
+
+    return render_template(
+        'ranking.html',
+        stats=stats,
+        board=board,
+        active_participants=active,
+        total_flags=total_flags,
+        avg_score=avg_score,
+        top_challenge=top_challenge,
+        category_stats=category_stats,
+        max_cat=max_cat,
+    )
+
+
+@app.route('/progress')
+@login_required
+def progress():
+    db = get_db()
+    stats = current_user_stats(session['user_id'])
+    category_progress = get_category_progress(session['user_id'])
+    scoreboard = get_scoreboard()
+
+    my_rank = next(
+        (i + 1 for i, r in enumerate(scoreboard) if r['username'] == stats['username']),
+        len(scoreboard),
+    )
+
+    solved = db.execute(
+        '''
+        SELECT c.slug, c.code, c.title, c.category, c.difficulty, c.points,
+               s.created_at as solved_at
+        FROM solves s JOIN challenges c ON c.id = s.challenge_id
+        WHERE s.user_id = ? AND s.is_correct = 1
+        ORDER BY s.created_at DESC
+        ''',
+        (session['user_id'],),
+    ).fetchall()
+
+    unsolved = db.execute(
+        '''
+        SELECT slug, title, category, difficulty, points, summary
+        FROM challenges
+        WHERE id NOT IN (
+            SELECT challenge_id FROM solves WHERE user_id = ? AND is_correct = 1
+        )
+        ORDER BY points ASC LIMIT 4
+        ''',
+        (session['user_id'],),
+    ).fetchall()
+
+    completed_cats = {r['category'] for r in category_progress if r['solved'] == r['total'] and r['total'] > 0}
+    solved_count = stats['solved']
+
+    achievements = [
+        {'key': 'primera_sangre', 'name': 'Primera Sangre',  'desc': 'Capturaste tu primera flag',              'unlocked': solved_count >= 1,                                                        'color': 'green'},
+        {'key': 'en_racha',       'name': 'En Racha',        'desc': '5 desafíos resueltos',                   'unlocked': solved_count >= 5,                                                        'color': 'orange'},
+        {'key': 'imparable',      'name': 'Imparable',       'desc': '10 desafíos resueltos',                  'unlocked': solved_count >= 10,                                                       'color': 'orange'},
+        {'key': 'web_hacker',     'name': 'Web Hacker',      'desc': 'Todos los retos Web completados',         'unlocked': 'Web' in completed_cats,                                                  'color': 'blue'},
+        {'key': 'cryptographer',  'name': 'Criptógrafo',     'desc': 'Todos los retos de Criptografía',        'unlocked': 'Criptografía' in completed_cats,                                         'color': 'purple'},
+        {'key': 'exploit_master', 'name': 'Exploit Master',  'desc': 'Todos los retos de Explotación',         'unlocked': 'Explotación' in completed_cats,                                          'color': 'red'},
+        {'key': 'osint_hunter',   'name': 'OSINT Hunter',    'desc': 'Todos los retos Forense / OSINT',        'unlocked': 'Forense / OSINT' in completed_cats,                                      'color': 'yellow'},
+        {'key': 'maestro',        'name': 'Maestro CTF',     'desc': 'Completaste todos los desafíos',         'unlocked': solved_count >= stats['total_challenges'] and stats['total_challenges'] > 0, 'color': 'gold'},
+    ]
+
+    return render_template(
+        'progress.html',
+        stats=stats,
+        category_progress=category_progress,
+        solved=solved,
+        unsolved=unsolved,
+        my_rank=my_rank,
+        total_participants=len(scoreboard),
+        achievements=achievements,
+    )
+
+
 @app.route('/teacher')
 @login_required
 @teacher_required

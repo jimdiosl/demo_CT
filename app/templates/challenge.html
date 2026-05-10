@@ -1,43 +1,366 @@
 {% extends 'base.html' %}
-{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/challenge.css') }}">{% endblock %}
+
+{% block extra_css %}
+<style>
+  .challenge-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .challenge-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 20px;
+  }
+
+  .challenge-back {
+    display: inline-block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+
+  .challenge-back:hover {
+    color: var(--text);
+  }
+
+  .challenge-title-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .challenge-title-info h1 {
+    margin-bottom: 8px;
+  }
+
+  .challenge-code {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .challenge-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+
+  .challenge-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+
+  .challenge-meta-value {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .challenge-points {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--orange);
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .challenge-status {
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(79, 209, 99, 0.15);
+    color: #91f0a0;
+    border: 1px solid rgba(79, 209, 99, 0.3);
+  }
+
+  .challenge-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+  }
+
+  .challenge-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+  }
+
+  .challenge-section {
+    margin-bottom: 30px;
+  }
+
+  .challenge-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--orange);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .challenge-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .code-block {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    overflow-x: auto;
+    color: var(--green);
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+
+  .hint-box {
+    background: rgba(255, 176, 32, 0.08);
+    border-left: 3px solid #ffb020;
+    border-radius: 6px;
+    padding: 14px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+
+  .hint-box strong {
+    color: #ffd280;
+  }
+
+  .challenge-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sidebar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .sidebar-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orange);
+    margin-bottom: 16px;
+  }
+
+  .flag-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .flag-input {
+    font-family: 'Courier New', monospace;
+  }
+
+  .submit-btn {
+    width: 100%;
+  }
+
+  .success-message {
+    background: rgba(79, 209, 99, 0.12);
+    border: 1px solid rgba(79, 209, 99, 0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #91f0a0;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .success-message::before {
+    content: '✓';
+    font-weight: 900;
+    font-size: 16px;
+  }
+
+  .meta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .meta-info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta-info-item:last-child {
+    border-bottom: none;
+  }
+
+  .meta-label {
+    color: var(--muted);
+  }
+
+  .meta-value {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (max-width: 768px) {
+    .challenge-body {
+      grid-template-columns: 1fr;
+    }
+
+    .challenge-title-group {
+      flex-direction: column;
+    }
+
+    .challenge-points {
+      text-align: left;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="detail-shell">
-  <a class="back-link" href="{{ url_for('dashboard') }}">← Volver al dashboard</a>
-  <section class="card detail-card">
-    <div class="detail-head">
-      <div>
-        <div class="challenge-meta">{{ challenge.code }} · {{ challenge.category }}</div>
+<div class="challenge-container">
+  <a href="{{ url_for('dashboard') }}" class="challenge-back">← Volver al dashboard</a>
+
+  <div class="challenge-header">
+    <div class="challenge-title-group">
+      <div class="challenge-title-info">
+        <div class="challenge-code">{{ challenge.code }}</div>
         <h1>{{ challenge.title }}</h1>
-        <p>{{ challenge.summary }}</p>
+        <div class="challenge-meta">
+          <div class="challenge-meta-item">
+            <span class="challenge-meta-value">{{ challenge.category }}</span>
+          </div>
+          <div class="challenge-meta-item">
+            <span class="challenge-meta-value">{{ challenge.difficulty }}</span>
+          </div>
+        </div>
       </div>
-      <div class="detail-side">
-        <span class="tag tag-{{ challenge.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">{{ challenge.difficulty }}</span>
-        <strong>{{ challenge.points }} pts</strong>
+      <div>
+        <div class="challenge-points">{{ challenge.points }}</div>
+        {% if already_solved %}
+        <div class="challenge-status">Resuelto ✓</div>
+        {% endif %}
       </div>
     </div>
 
-    <div class="detail-grid">
-      <div>
-        <h4>OBJETIVO</h4>
-        <p>{{ challenge.objective }}</p>
-        <h4 style="margin-top: 24px;">ESCENARIO DEL RETO</h4>
-        <div class="code-box">{{ challenge.content }}</div>
-        <h4 style="margin-top: 24px;">PISTA</h4>
-        <div class="hint-box">{{ challenge.hint }}</div>
+    <p class="muted">{{ challenge.summary }}</p>
+  </div>
+
+  <div class="challenge-body">
+    <!-- Main Content -->
+    <div class="challenge-content">
+      <!-- Objective -->
+      <div class="challenge-section">
+        <div class="section-title">📋 Objetivo</div>
+        <p class="challenge-description">{{ challenge.objective }}</p>
       </div>
-      <div>
-        <h4>ENVIAR FLAG</h4>
-        {% if already_solved %}
-          <div class="hint-box success-box">Ya resolviste este desafío. Puedes revisarlo otra vez, pero no sumará más puntos.</div>
+
+      <!-- Content -->
+      <div class="challenge-section">
+        <div class="section-title">📝 Contenido</div>
+        <p class="challenge-description">{{ challenge.content }}</p>
+        {% if '<' in challenge.content %}
+        <div class="code-block">{{ challenge.content }}</div>
         {% endif %}
-        <form method="post" class="stack gap-md">
-          <label>Flag
-            <input name="flag" placeholder="flag{...}" required>
-          </label>
-          <button class="btn btn-primary" type="submit">Validar flag</button>
-        </form>
+      </div>
+
+      <!-- Hint -->
+      <div class="challenge-section">
+        <div class="section-title">💡 Pista</div>
+        <div class="hint-box">
+          <strong>Pista:</strong> {{ challenge.hint }}
+        </div>
       </div>
     </div>
-  </section>
+
+    <!-- Sidebar -->
+    <div class="challenge-sidebar">
+      <!-- Submit Flag -->
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">Enviar Flag</div>
+
+        {% if already_solved %}
+        <div class="success-message" style="margin-bottom: 16px;">
+          ¡Desafío completado!
+        </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert {% if category == 'danger' %}alert-danger{% else %}alert-success{% endif %}" style="margin-bottom: 16px;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endwith %}
+
+        <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="flag-input-group">
+            <label for="flag" style="font-size: 12px; color: var(--muted);">Flag:</label>
+            <input type="text" id="flag" name="flag" class="flag-input" placeholder="flag{...}" required>
+          </div>
+          <button type="submit" class="btn btn-primary submit-btn" {% if already_solved %}disabled{% endif %}>
+            Enviar Flag
+          </button>
+        </form>
+      </div>
+
+      <!-- Info -->
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">Información</div>
+        <div class="meta-info">
+          <div class="meta-info-item">
+            <span class="meta-label">Código</span>
+            <span class="meta-value">{{ challenge.code }}</span>
+          </div>
+          <div class="meta-info-item">
+            <span class="meta-label">Categoría</span>
+            <span class="meta-value">{{ challenge.category }}</span>
+          </div>
+          <div class="meta-info-item">
+            <span class="meta-label">Dificultad</span>
+            <span class="meta-value">{{ challenge.difficulty }}</span>
+          </div>
+          <div class="meta-info-item">
+            <span class="meta-label">Puntos</span>
+            <span class="meta-value" style="color: var(--orange);">{{ challenge.points }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

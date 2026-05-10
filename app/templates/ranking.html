@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ranking.css') }}">{% endblock %}
+{% block content %}
+<div class="dash-root">
+
+  {# ── TOP NAV ── #}
+  <header class="topnav card">
+    <div class="topnav-left">
+      <button class="hamburger-btn" aria-label="Menú">
+        <svg width="16" height="12" viewBox="0 0 18 14" fill="none">
+          <rect width="18" height="2" rx="1" fill="currentColor"/>
+          <rect y="6" width="14" height="2" rx="1" fill="currentColor"/>
+          <rect y="12" width="18" height="2" rx="1" fill="currentColor"/>
+        </svg>
+      </button>
+      <div class="topnav-logo">
+        <div class="logo-wordmark">
+          <span class="logo-title">CTF</span>
+          <span class="logo-sub">FUTURO HACKER</span>
+        </div>
+      </div>
+    </div>
+    <div class="topnav-right">
+      <button class="icon-btn" aria-label="Notificaciones">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="user-pill">
+        <div class="user-avatar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ stats.username }}</span>
+          <span class="user-pts">{{ stats.score }} pts</span>
+        </div>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  {# ── BODY ── #}
+  <div class="dash-body">
+
+    {# ── SIDEBAR ── #}
+    <aside class="sidebar card">
+      <div class="sidebar-section">
+        <span class="sidebar-label">Navegación</span>
+        <nav class="menu">
+          <a class="menu-item" href="{{ url_for('dashboard') }}">
+            <span class="menu-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a class="menu-item" href="{{ url_for('challenges') }}">
+            <span class="menu-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            Desafíos
+          </a>
+          <a class="menu-item active" href="{{ url_for('ranking') }}">
+            <span class="menu-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <polyline points="22,12 18,12 15,21 9,3 6,12 2,12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Ranking
+          </a>
+          <a class="menu-item" href="{{ url_for('progress') }}">
+            <span class="menu-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M12 20V10M18 20V4M6 20v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            Mi Progreso
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      {% if session.role == 'teacher' %}
+      <div class="sidebar-section">
+        <span class="sidebar-label">Profesor</span>
+        <nav class="menu">
+          <a class="menu-item" href="{{ url_for('teacher_panel') }}">
+            <span class="menu-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Panel Profesor
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-divider"></div>
+      {% endif %}
+
+      <nav class="menu">
+        <a class="menu-item danger" href="{{ url_for('logout') }}">
+          <span class="menu-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Cerrar sesión
+        </a>
+      </nav>
+    </aside>
+
+    {# ── MAIN ── #}
+    <main class="dash-main">
+
+      {# Page header #}
+      <div class="rk-header card">
+        <div class="rk-header-left">
+          <h1>Ranking Global</h1>
+          <p>Clasificación en tiempo real · {{ board|length }} participante{{ 's' if board|length != 1 else '' }}</p>
+        </div>
+        <div class="rk-header-stats">
+          <div class="rk-hstat">
+            <span class="rk-hstat-val">{{ active_participants }}</span>
+            <span class="rk-hstat-lbl">Activos</span>
+          </div>
+          <div class="rk-hstat">
+            <span class="rk-hstat-val flag-color">{{ total_flags }}</span>
+            <span class="rk-hstat-lbl">Flags totales</span>
+          </div>
+          <div class="rk-hstat">
+            <span class="rk-hstat-val">{{ avg_score }}</span>
+            <span class="rk-hstat-lbl">Pts promedio</span>
+          </div>
+        </div>
+      </div>
+
+      {# Podium top-3 #}
+      {% if board %}
+      <div class="podium-wrap card">
+        <span class="panel-title">Podio</span>
+        <div class="podium">
+          {# 2nd place #}
+          {% if board|length >= 2 %}
+          <div class="podium-slot podium-2 {% if board[1].is_me %}podium-me{% endif %}">
+            <div class="podium-avatar">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="podium-medal silver">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#C0C0C0"/></svg>
+              2
+            </div>
+            <div class="podium-name">{{ board[1].username }}</div>
+            <div class="podium-score">{{ board[1].score }} pts</div>
+            <div class="podium-solved">{{ board[1].solved }} flags</div>
+            <div class="podium-bar" style="height: 70px; background: rgba(192,192,192,0.15); border-color: rgba(192,192,192,0.3);"></div>
+          </div>
+          {% endif %}
+          {# 1st place #}
+          <div class="podium-slot podium-1 {% if board[0].is_me %}podium-me{% endif %}">
+            <div class="podium-crown">
+              <svg width="20" height="16" viewBox="0 0 24 20" fill="none">
+                <path d="M2 18h20M3 6l4 6 5-8 5 8 4-6v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6z"
+                  fill="rgba(255,215,0,0.25)" stroke="#FFD700" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="podium-avatar gold-avatar">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="podium-medal gold">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#FFD700"/></svg>
+              1
+            </div>
+            <div class="podium-name">{{ board[0].username }}</div>
+            <div class="podium-score first-score">{{ board[0].score }} pts</div>
+            <div class="podium-solved">{{ board[0].solved }} flags</div>
+            <div class="podium-bar" style="height: 100px; background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.35);"></div>
+          </div>
+          {# 3rd place #}
+          {% if board|length >= 3 %}
+          <div class="podium-slot podium-3 {% if board[2].is_me %}podium-me{% endif %}">
+            <div class="podium-avatar">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="podium-medal bronze">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#CD7F32"/></svg>
+              3
+            </div>
+            <div class="podium-name">{{ board[2].username }}</div>
+            <div class="podium-score">{{ board[2].score }} pts</div>
+            <div class="podium-solved">{{ board[2].solved }} flags</div>
+            <div class="podium-bar" style="height: 50px; background: rgba(205,127,50,0.12); border-color: rgba(205,127,50,0.3);"></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {# Full ranking table #}
+      <section class="rk-table-wrap card">
+        <div class="section-header">
+          <h2>Clasificación completa</h2>
+          <span class="rk-live-badge">
+            <span class="rk-live-dot"></span>
+            En vivo
+          </span>
+        </div>
+
+        <div class="rk-table">
+          <div class="rk-table-head">
+            <span>#</span>
+            <span>Participante</span>
+            <span>Puntuación</span>
+            <span class="rk-col-solved">Flags</span>
+            <span class="rk-col-pct">% máx.</span>
+          </div>
+
+          {% for row in board %}
+          <div class="rk-row {% if row.is_me %}rk-row-me{% endif %} {% if row.rank <= 3 %}rk-row-top{% endif %}">
+            <span class="rk-rank">
+              {% if row.rank == 1 %}
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#FFD700"/></svg>
+              {% elif row.rank == 2 %}
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#C0C0C0"/></svg>
+              {% elif row.rank == 3 %}
+              <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6L12 2z" fill="#CD7F32"/></svg>
+              {% endif %}
+              {{ row.rank }}
+            </span>
+            <span class="rk-user">
+              <span class="rk-user-avatar">{{ row.username[0]|upper }}</span>
+              <span class="rk-user-name">
+                {{ row.username }}
+                {% if row.is_me %}<span class="rk-you-badge">tú</span>{% endif %}
+              </span>
+            </span>
+            <span class="rk-score-cell">
+              <span class="rk-score-val {% if row.rank == 1 %}gold{% elif row.rank == 2 %}silver{% elif row.rank == 3 %}bronze{% endif %}">
+                {{ row.score }}
+              </span>
+              <div class="rk-bar-track">
+                <div class="rk-bar-fill {% if row.rank == 1 %}gold-fill{% elif row.is_me %}me-fill{% endif %}"
+                     style="width: {{ row.pct }}%"></div>
+              </div>
+            </span>
+            <span class="rk-col-solved rk-solved-val">{{ row.solved }}</span>
+            <span class="rk-col-pct rk-pct-val">{{ row.pct }}%</span>
+          </div>
+          {% else %}
+          <div class="rk-empty">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="9" cy="7" r="4" stroke="var(--muted)" stroke-width="2"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p>Nadie ha resuelto desafíos aún. ¡Sé el primero!</p>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+    </main>
+
+    {# ── RIGHT BAR ── #}
+    <aside class="dash-right">
+
+      {# Global stats #}
+      <div class="right-card card">
+        <div class="right-card-title">Estadísticas globales</div>
+        <div class="rk-gstats">
+          <div class="rk-gstat-row">
+            <div class="rk-gstat-icon orange-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="rk-gstat-body">
+              <span class="rk-gstat-val">{{ board|length }}</span>
+              <span class="rk-gstat-lbl">Participantes</span>
+            </div>
+          </div>
+          <div class="rk-gstat-row">
+            <div class="rk-gstat-icon green-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="4" y1="22" x2="4" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="rk-gstat-body">
+              <span class="rk-gstat-val green-val">{{ total_flags }}</span>
+              <span class="rk-gstat-lbl">Flags capturadas</span>
+            </div>
+          </div>
+          <div class="rk-gstat-row">
+            <div class="rk-gstat-icon blue-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <polyline points="22,12 18,12 15,21 9,3 6,12 2,12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="rk-gstat-body">
+              <span class="rk-gstat-val">{{ avg_score }}</span>
+              <span class="rk-gstat-lbl">Puntuación media</span>
+            </div>
+          </div>
+          {% if top_challenge %}
+          <div class="rk-gstat-row">
+            <div class="rk-gstat-icon yellow-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                <polygon points="12,2 15,8.5 22,9.3 17,14.1 18.4,21 12,17.8 5.6,21 7,14.1 2,9.3 9,8.5" stroke="#FFD700" stroke-width="1.5" fill="rgba(255,215,0,0.2)" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="rk-gstat-body">
+              <span class="rk-gstat-val" style="font-size:12px; line-height:1.2;">{{ top_challenge.title }}</span>
+              <span class="rk-gstat-lbl">Más resuelto ({{ top_challenge.cnt }} veces)</span>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {# Category stats #}
+      <div class="right-card card">
+        <div class="right-card-title">Flags por categoría</div>
+        <div class="rk-catlist">
+          {% for row in category_stats %}
+          <div class="rk-cat-row">
+            <div class="rk-cat-header">
+              <span class="rk-cat-name">{{ row.category }}</span>
+              <span class="rk-cat-count">{{ row.total_solves }}</span>
+            </div>
+            <div class="rk-cat-track">
+              <div class="rk-cat-fill" style="width: {{ ((row.total_solves / max_cat) * 100)|round|int }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# My position #}
+      {% set my_row = board | selectattr('is_me') | first %}
+      {% if my_row %}
+      <div class="right-card card">
+        <div class="right-card-title">Tu posición</div>
+        <div class="rk-mypos">
+          <div class="rk-mypos-rank">#{{ my_row.rank }}</div>
+          <div class="rk-mypos-detail">
+            <span>{{ my_row.score }} pts · {{ my_row.solved }} flags</span>
+            <span class="rk-mypos-pct">{{ my_row.pct }}% del máximo</span>
+          </div>
+        </div>
+        <div class="ch-prog-bar-wrap" style="margin-top:10px;">
+          <div class="ch-prog-bar" style="width: {{ my_row.pct }}%"></div>
+        </div>
+        <p class="hints-body" style="margin-top:10px;">
+          {% if my_row.rank == 1 %}
+          Eres el líder. ¡Mantén tu posición!
+          {% elif my_row.rank <= 3 %}
+          Estás en el podio. ¡Sigue resolviendo!
+          {% else %}
+          Quedan {{ my_row.rank - 1 }} participante{{ 's' if my_row.rank - 1 != 1 else '' }} por delante. ¡A capturar más flags!
+          {% endif %}
+        </p>
+      </div>
+      {% endif %}
+
+    </aside>
+
+  </div>{# end dash-body #}
+
+  {# ── TICKER ── #}
+  <div class="ticker-bar">
+    <div class="ticker-track">
+      <span>HACKEA</span><span class="ticker-sep"> · </span>
+      <span>EXPLOTA</span><span class="ticker-sep"> · </span>
+      <span>RESUELVE</span><span class="ticker-sep"> · </span>
+      <span>CAPTURA LA FLAG</span><span class="ticker-sep"> · </span>
+      <span>HACKEA</span><span class="ticker-sep"> · </span>
+      <span>EXPLOTA</span><span class="ticker-sep"> · </span>
+      <span>RESUELVE</span><span class="ticker-sep"> · </span>
+      <span>CAPTURA LA FLAG</span><span class="ticker-sep"> · </span>
+    </div>
+  </div>
+
+</div>{# end dash-root #}
+{% endblock %}

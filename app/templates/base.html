@@ -1,24 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ event_info.title }}</title>
+  <title>{{ event_info.title }} - CTF</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
-  <div class="page-shell">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-wrap" style="padding: 12px 12px 0;">
-        {% for category, message in messages %}
-          <div class="flash flash-{{ category }}">{{ message }}</div>
-        {% endfor %}
-        </div>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <a href="{{ url_for('index') }}" class="logo-link">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">{{ event_info.conference }}</span>
+        </a>
+      </div>
+      {% if session.get('user_id') %}
+      <div class="navbar-menu">
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('challenges') }}" class="nav-link">Desafíos</a>
+        <a href="{{ url_for('ranking') }}" class="nav-link">Ranking</a>
+        <a href="{{ url_for('progress') }}" class="nav-link">Mi Progreso</a>
+        {% if session.get('role') == 'teacher' %}
+        <a href="{{ url_for('teacher_panel') }}" class="nav-link teacher-link">👨‍🏫 Profesor</a>
+        {% endif %}
+        <div class="nav-divider"></div>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link">Cerrar sesión</a>
+      </div>
       {% endif %}
-    {% endwith %}
+    </div>
+  </nav>
+
+  <!-- Notifications -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="notifications">
+        {% for category, message in messages %}
+          <div class="notification notification-{{ category }}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="main-content">
     {% block content %}{% endblock %}
-  </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <p class="footer-text">
+        {{ event_info.title }} • {{ event_info.date }} • {{ event_info.location }}
+      </p>
+      <p class="footer-subtext">
+        Plataforma CTF para {{ event_info.conference }}
+      </p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venvScriptspython.exe -c ' *)",
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(git stash *)",
+      "WebSearch",
+      "Bash(python *)",
+      "Bash(Start-Sleep -Milliseconds 3000)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git commit -m 'Rediseño arquitectónico completo')"
+    ]
+  }
+}
