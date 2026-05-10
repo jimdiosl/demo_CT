@@ -360,7 +360,12 @@ def get_score_progression(limit: int = 10) -> dict:
             (user_id,),
         ).fetchall()
 
-        # Build progression data divided into 10 percentage points
+        if len(solves) == 0:
+            # User has no solves
+            progression_data[username] = [0]
+            continue
+
+        # Build progression data divided into percentage segments
         progression = [0]  # Start at 0%
         cumulative_score = 0
 
@@ -370,23 +375,20 @@ def get_score_progression(limit: int = 10) -> dict:
 
         for idx, solve in enumerate(solves):
             cumulative_score += solve['points']
-            # Determine which segment this flag belongs to
+            # Determine which segment this flag belongs to (0-10)
             segment = int((idx + 1) / flags_per_segment)
+            segment = min(segment, 10)  # Cap at segment 10 (100%)
 
-            # Fill in any skipped segments
-            while current_segment < segment and current_segment < 10:
+            # Fill in any skipped segments with previous scores
+            while current_segment < segment:
                 current_segment += 1
-                progression.append(cumulative_score)
+                if current_segment < len(progression):
+                    progression[current_segment] = cumulative_score
+                else:
+                    progression.append(cumulative_score)
 
-            # Update the current segment
-            if segment < 10:
-                progression[segment] = cumulative_score
-
-        # Fill remaining segments with final score
-        while len(progression) <= 10:
-            progression.append(cumulative_score)
-
-        progression_data[username] = progression[:11]  # 0%, 10%, 20%, ..., 100%
+        # Ensure progression is built correctly
+        progression_data[username] = progression
 
     return progression_data
 
