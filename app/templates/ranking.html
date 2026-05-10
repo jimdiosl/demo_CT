@@ -50,97 +50,130 @@
 </div>
 
 <script>
-// Preparar datos del gráfico de progresión
-var chartContainer = document.getElementById('score-graph');
-if (chartContainer) {
-  var chart = echarts.init(chartContainer, null, { renderer: 'canvas' });
+document.addEventListener('DOMContentLoaded', function() {
+  var chartContainer = document.getElementById('score-graph');
+  if (chartContainer && typeof echarts !== 'undefined') {
+    var chart = echarts.init(chartContainer, null, { renderer: 'svg' });
 
-  // Obtener datos de los primeros 10 usuarios
-  var users = [
-    {% for row in board[:10] %}'{{ row.username }}'{% if not loop.last %}, {% endif %}{% endfor %}
-  ];
+    // Obtener datos de los primeros 10 usuarios
+    var users = [
+      {% for row in board[:10] %}'{{ row.username }}'{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
 
-  var scores = [
-    {% for row in board[:10] %}{{ row.score }}{% if not loop.last %}, {% endif %}{% endfor %}
-  ];
+    var scores = [
+      {% for row in board[:10] %}{{ row.score }}{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
 
-  // Crear datos simulados de progresión (variaciones del score actual)
-  var seriesData = [];
-  users.forEach(function(user, idx) {
-    var maxScore = scores[idx];
-    var progressionData = [];
-    for (var i = 0; i <= 10; i++) {
-      progressionData.push(Math.round(maxScore * (i / 10)));
-    }
-    seriesData.push({
-      name: user,
-      data: progressionData,
-      type: 'line',
-      smooth: true,
-      symbolSize: 4,
-      lineStyle: { width: 2 }
-    });
-  });
+    // Crear colores consistentes para cada usuario
+    var colors = ['#fe3a00', '#ff6b38', '#ffa500', '#4fd163', '#65db72', '#7aa3ff', '#5a7cff', '#ffd280', '#ffb0a0', '#ff9896'];
 
-  var option = {
-    color: ['#fe3a00', '#ff6b38', '#4fd163', '#7aa3ff', '#ffd280', '#ffb0a0', '#ff9896', '#c4d4ea', '#7a8ea8', '#65db72'],
-    backgroundColor: 'transparent',
-    textStyle: { color: '#c4d4ea' },
-    grid: {
-      left: 60,
-      right: 20,
-      top: 30,
-      bottom: 40,
-      containLabel: true,
-      borderColor: '#1e2d42'
-    },
-    xAxis: {
-      type: 'category',
-      data: ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'],
-      axisLine: { lineStyle: { color: '#1e2d42' } },
-      axisLabel: { color: '#7a8ea8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#1e2d42' } }
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { lineStyle: { color: '#1e2d42' } },
-      axisLabel: { color: '#7a8ea8', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#1e2d42' } }
-    },
-    tooltip: {
-      backgroundColor: 'rgba(30, 45, 66, 0.9)',
-      borderColor: '#fe3a00',
-      textStyle: { color: '#f0f4fb' },
-      formatter: function(params) {
-        if (Array.isArray(params)) {
-          var result = '<div style="font-size: 12px; font-weight: 500;">';
-          params.forEach(function(param) {
-            result += '<div style="margin-bottom: 4px;"><span style="color: ' + param.color + '; font-weight: 700;">' + param.seriesName + ':</span> ' + param.value + ' pts</div>';
-          });
-          result += '</div>';
-          return result;
-        }
-        return params.value;
+    // Crear datos de progresión para cada usuario
+    var seriesData = [];
+    users.forEach(function(user, idx) {
+      var maxScore = scores[idx];
+      var progressionData = [];
+      for (var i = 0; i <= 10; i++) {
+        progressionData.push(Math.round(maxScore * (i / 10)));
       }
-    },
-    legend: {
-      type: 'scroll',
-      top: 'top',
-      right: 20,
-      textStyle: { color: '#c4d4ea', fontSize: 11 },
+      seriesData.push({
+        name: user,
+        data: progressionData,
+        type: 'line',
+        smooth: 0.3,
+        symbol: 'circle',
+        symbolSize: 6,
+        itemStyle: {
+          color: colors[idx % colors.length]
+        },
+        lineStyle: {
+          color: colors[idx % colors.length],
+          width: 3
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: colors[idx % colors.length] + '40' },
+            { offset: 1, color: colors[idx % colors.length] + '00' }
+          ])
+        }
+      });
+    });
+
+    var option = {
       backgroundColor: 'transparent',
-      borderColor: '#1e2d42'
-    },
-    series: seriesData
-  };
+      textStyle: { color: '#c4d4ea', fontFamily: 'sans-serif' },
+      grid: {
+        left: 60,
+        right: 20,
+        top: 50,
+        bottom: 50,
+        containLabel: false,
+        backgroundColor: 'transparent'
+      },
+      xAxis: {
+        type: 'category',
+        data: ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'],
+        boundaryGap: false,
+        axisLine: {
+          show: true,
+          lineStyle: { color: '#1e2d42', width: 1 }
+        },
+        axisLabel: {
+          color: '#7a8ea8',
+          fontSize: 12,
+          margin: 8
+        },
+        splitLine: {
+          show: true,
+          lineStyle: { color: '#1e2d42', type: 'dashed' }
+        }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: {
+          show: true,
+          lineStyle: { color: '#1e2d42', width: 1 }
+        },
+        axisLabel: {
+          color: '#7a8ea8',
+          fontSize: 12,
+          margin: 8
+        },
+        splitLine: {
+          show: true,
+          lineStyle: { color: '#1e2d42', type: 'dashed' }
+        }
+      },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(19, 31, 52, 0.95)',
+        borderColor: '#fe3a00',
+        borderWidth: 1,
+        textStyle: { color: '#f0f4fb', fontSize: 12 },
+        axisPointer: {
+          type: 'cross',
+          lineStyle: { color: '#fe3a00', width: 1 }
+        }
+      },
+      legend: {
+        type: 'scroll',
+        top: 10,
+        right: 20,
+        textStyle: { color: '#c4d4ea', fontSize: 11 },
+        backgroundColor: 'transparent',
+        pageButtonItemGap: 5,
+        pageButtonGap: 5
+      },
+      series: seriesData
+    };
 
-  chart.setOption(option);
+    chart.setOption(option);
 
-  // Responsive
-  window.addEventListener('resize', function() {
-    chart.resize();
-  });
-}
+    // Responsive resize
+    window.addEventListener('resize', function() {
+      chart.resize();
+    });
+  }
+});
 </script>
 
 <!-- Scoreboard table -->
