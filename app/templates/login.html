@@ -1,256 +1,80 @@
 {% extends 'base.html' %}
 
-{% block extra_css %}
-<style>
-  body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-
-  .main-content {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .login-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    width: 100%;
-    max-width: 900px;
-  }
-
-  .login-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .login-left h1 {
-    font-size: 42px;
-    margin-bottom: 20px;
-    background: linear-gradient(135deg, var(--orange), #ff6b38);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .event-info {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 20px 0;
-  }
-
-  .event-info-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-  }
-
-  .event-info-icon {
-    font-size: 18px;
-    min-width: 24px;
-  }
-
-  .event-badge {
-    display: inline-block;
-    background: rgba(254, 58, 0, 0.15);
-    border: 1px solid rgba(254, 58, 0, 0.3);
-    color: var(--orange);
-    padding: 8px 14px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-right: 8px;
-    margin-bottom: 12px;
-  }
-
-  .login-right {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .login-form {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 30px;
-  }
-
-  .login-form h2 {
-    font-size: 20px;
-    margin-bottom: 20px;
-    text-align: center;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-
-  .form-group label {
-    font-weight: 700;
-    font-size: 13px;
-  }
-
-  .login-btn {
-    width: 100%;
-  }
-
-  .divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 24px 0;
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  .divider::before,
-  .divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .register-form {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-  }
-
-  .register-form h3 {
-    font-size: 14px;
-    margin-bottom: 16px;
-  }
-
-  .alert {
-    background: rgba(255, 91, 87, 0.1);
-    border: 1px solid rgba(255, 91, 87, 0.3);
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 12px;
-    color: #ff9896;
-    margin-bottom: 16px;
-  }
-
-  .alert-info {
-    background: rgba(74, 125, 255, 0.1);
-    border-color: rgba(74, 125, 255, 0.3);
-    color: #7aa3ff;
-  }
-
-  @media (max-width: 768px) {
-    .login-container {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-
-    .login-left {
-      order: 2;
-    }
-
-    .login-right {
-      order: 1;
-    }
-  }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="login-container">
-  <!-- Left Side: Event Info -->
-  <div class="login-left">
-    <div class="event-badge">{{ event_info.conference }}</div>
-    <h1>{{ event_info.title }}</h1>
-    <p class="muted">Competencia de seguridad informática</p>
-
-    <div class="event-info">
-      <div class="event-info-item">
-        <span class="event-info-icon">📅</span>
-        <span>{{ event_info.date }} · {{ event_info.time }}</span>
-      </div>
-      <div class="event-info-item">
-        <span class="event-info-icon">📍</span>
-        <span>{{ event_info.location }}</span>
-      </div>
-      <div class="event-info-item">
-        <span class="event-info-icon">🎯</span>
-        <span>{{ event_info.max_flags }} desafíos disponibles</span>
-      </div>
-    </div>
-
-    <p style="margin-top: 30px; color: var(--muted); font-size: 13px;">
-      Plataforma CTF (Capture The Flag) para participantes de {{ event_info.conference }}.
-      Resuelve desafíos de seguridad y sube en el ranking.
-    </p>
+<!-- Jumbotron-style header -->
+<div class="py-5 mb-4" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <h1 class="mb-2">{{ event_info.title }}</h1>
+    <p class="text-muted mb-0">Competencia de seguridad informática · {{ event_info.date }} · {{ event_info.location }}</p>
   </div>
+</div>
 
-  <!-- Right Side: Login/Register -->
-  <div class="login-right">
-    <!-- Login Form -->
-    <div class="login-form">
-      <h2>Acceso</h2>
+<!-- Login form section -->
+<div class="container mb-5">
+  <div class="row">
+    <div class="col-lg-6 offset-lg-3 col-md-8 offset-md-2">
 
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-          <div class="alert {% if category == 'danger' %}alert-danger{% else %}alert-info{% endif %}">
-            {{ message }}
-          </div>
-        {% endfor %}
-      {% endwith %}
+      <!-- Login card -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h4 class="card-title mb-3">Acceso</h4>
 
-      <form method="post" style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="form-group">
-          <label for="username">Usuario</label>
-          <input type="text" id="username" name="username" placeholder="tu_usuario" required autofocus>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="alert alert-{% if category == 'danger' %}danger{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+          {% endwith %}
+
+          <form method="post">
+            <div class="mb-3">
+              <label for="username" class="form-label"><b>Usuario</b></label>
+              <input type="text" class="form-control" id="username" name="username" placeholder="tu_usuario" required autofocus>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label"><b>Contraseña</b></label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+          </form>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="password">Contraseña</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" required>
+      <!-- Register card -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">¿Nuevo usuario?</h5>
+
+          <form method="post" action="{{ url_for('register') }}">
+            <div class="mb-3">
+              <label for="new_username" class="form-label"><b>Usuario</b></label>
+              <input type="text" class="form-control" id="new_username" name="username" placeholder="elige_un_usuario" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="new_password" class="form-label"><b>Contraseña</b></label>
+              <input type="password" class="form-control" id="new_password" name="password" placeholder="Mín. 6 caracteres" required>
+            </div>
+
+            <button type="submit" class="btn btn-secondary w-100">Registrarse</button>
+          </form>
         </div>
+      </div>
 
-        <button type="submit" class="btn btn-primary login-btn">Iniciar sesión</button>
-      </form>
-    </div>
-
-    <!-- Register Form -->
-    <div class="register-form">
-      <h3>¿Nuevo usuario?</h3>
-      <form method="post" action="{{ url_for('register') }}" style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="new_username">Nuevo usuario</label>
-          <input type="text" id="new_username" name="username" placeholder="elige_un_usuario" required>
+      <!-- Demo credentials -->
+      <div class="card" style="background: rgba(74, 125, 255, 0.08); border-color: rgba(74, 125, 255, 0.3);">
+        <div class="card-body">
+          <h6 class="card-title mb-2">📝 Credenciales de demostración</h6>
+          <small class="text-muted">
+            <div><strong>Profesor:</strong> <code>teacher / professor123</code></div>
+            <div><strong>Alumno:</strong> <code>alumno1 / student123</code></div>
+          </small>
         </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="new_password">Contraseña</label>
-          <input type="password" id="new_password" name="password" placeholder="min. 6 caracteres" required>
-        </div>
-
-        <button type="submit" class="btn btn-secondary" style="width: 100%;">Registrarse</button>
-      </form>
-    </div>
-
-    <!-- Demo Credentials -->
-    <div style="background: rgba(74, 125, 255, 0.08); border: 1px solid rgba(74, 125, 255, 0.2); border-radius: 8px; padding: 14px; font-size: 12px; color: var(--muted);">
-      <strong style="color: var(--text); display: block; margin-bottom: 8px;">📝 Credenciales de demostración:</strong>
-      <div>👨‍💼 Profesor: <code style="color: var(--green);">teacher / professor123</code></div>
-      <div>👨‍🎓 Alumno: <code style="color: var(--green);">alumno1 / student123</code></div>
+      </div>
     </div>
   </div>
 </div>

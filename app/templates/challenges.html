@@ -1,77 +1,51 @@
 {% extends 'base.html' %}
 
-{% block extra_css %}
+{% block content %}
+<!-- Jumbotron-style header -->
+<div class="py-4 mb-4" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <h1 class="mb-2">Desafíos</h1>
+    <p class="text-muted mb-0">{{ stats.solved }}/{{ stats.total_challenges }} completados · {{ stats.score }} pts · {{ stats.progress }}% de progreso</p>
+  </div>
+</div>
+
+<!-- Challenges content -->
+<div class="container pb-5">
+  {% for category in categories %}
+  <div class="mb-5">
+    <h4 class="mb-3 pb-2" style="border-bottom: 2px solid var(--border);">{{ category }}</h4>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+      {% for ch in challenges %}
+        {% if ch.category == category %}
+        <div class="col">
+          <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="text-decoration-none text-reset">
+            <div class="card h-100 challenge-card text-center" style="transition: all 0.2s;">
+              <div class="card-body d-flex flex-column justify-content-center">
+                <p class="small text-uppercase text-muted mb-2" style="font-size: 0.75rem;">{{ ch.code }}</p>
+                <h6 class="card-title mb-3">{{ ch.title }}</h6>
+                <p class="fw-bold fs-5 mb-0" style="color: var(--orange);">{{ ch.points }} pts</p>
+              </div>
+              {% if ch.slug in solved_slugs %}
+              <div class="card-footer text-success" style="border-color: rgba(79, 209, 99, 0.3); background: rgba(79, 209, 99, 0.05); font-size: 0.85rem;">
+                ✓ Resuelto
+              </div>
+              {% endif %}
+            </div>
+          </a>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
 <style>
-  .challenges-header {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 30px;
-    margin-bottom: 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .challenges-header h1 { margin: 0; }
-
-  .challenges-stats {
-    display: flex;
-    gap: 16px;
-  }
-
-  .challenges-stat {
-    text-align: center;
-    padding: 16px;
-    background: rgba(254, 58, 0, 0.05);
-    border-radius: 8px;
-  }
-
-  .challenges-stat strong {
-    display: block;
-    font-size: 24px;
-    color: var(--orange);
-    margin-bottom: 4px;
-  }
-
-  .challenges-stat small {
-    color: var(--muted);
-    font-size: 11px;
-    text-transform: uppercase;
-  }
-
-  .category-section {
-    margin-bottom: 40px;
-  }
-
-  .category-title {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--border);
-  }
-
-  .challenges-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-  }
-
   .challenge-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 20px;
-    text-align: center;
     cursor: pointer;
-    transition: all 0.2s;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     min-height: 140px;
   }
 
@@ -79,94 +53,12 @@
     border-color: var(--orange);
     background: rgba(254, 58, 0, 0.08);
     transform: translateY(-2px);
+    box-shadow: var(--shadow);
   }
 
   .challenge-card.solved {
-    border-color: var(--green);
+    border-color: rgba(79, 209, 99, 0.5);
     background: rgba(79, 209, 99, 0.05);
   }
-
-  .challenge-card .code {
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  .challenge-card .name {
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 10px;
-  }
-
-  .challenge-card .pts {
-    font-size: 18px;
-    font-weight: 900;
-    color: var(--orange);
-  }
-
-  .challenge-card.solved .pts {
-    color: var(--green);
-  }
-
-  .container {
-    padding: 40px 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 768px) {
-    .challenges-header {
-      flex-direction: column;
-      gap: 20px;
-      text-align: center;
-    }
-
-    .challenges-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
 </style>
-{% endblock %}
-
-{% block content %}
-<div class="container">
-  <div class="challenges-header">
-    <div>
-      <h1>Desafíos</h1>
-      <p class="muted">{{ stats.total_challenges }} desafíos disponibles</p>
-    </div>
-    <div class="challenges-stats">
-      <div class="challenges-stat">
-        <strong>{{ stats.solved }}</strong>
-        <small>Resueltos</small>
-      </div>
-      <div class="challenges-stat">
-        <strong>{{ stats.score }}</strong>
-        <small>Puntos</small>
-      </div>
-      <div class="challenges-stat">
-        <strong>{{ stats.progress }}%</strong>
-        <small>Progreso</small>
-      </div>
-    </div>
-  </div>
-
-  {% for category in categories %}
-  <div class="category-section">
-    <div class="category-title">{{ category }}</div>
-    <div class="challenges-grid">
-      {% for ch in challenges %}
-        {% if ch.category == category %}
-        <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="challenge-card {% if ch.slug in solved_slugs %}solved{% endif %}">
-          <div class="code">{{ ch.code }}</div>
-          <div class="name">{{ ch.title }}</div>
-          <div class="pts">{{ ch.points }}</div>
-        </a>
-        {% endif %}
-      {% endfor %}
-    </div>
-  </div>
-  {% endfor %}
-</div>
 {% endblock %}

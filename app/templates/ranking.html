@@ -1,178 +1,70 @@
 {% extends 'base.html' %}
 
-{% block extra_css %}
-<style>
-  .ranking-header {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 30px;
-    margin-bottom: 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .ranking-stats {
-    display: flex;
-    gap: 24px;
-  }
-
-  .ranking-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .ranking-stat-value {
-    font-size: 28px;
-    font-weight: 900;
-    color: var(--orange);
-  }
-
-  .ranking-stat-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-
-  .ranking-table {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .ranking-table-header {
-    display: grid;
-    grid-template-columns: 50px 1fr 120px 100px;
-    gap: 16px;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(254, 58, 0, 0.05);
-    font-weight: 700;
-    font-size: 12px;
-    text-transform: uppercase;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-  }
-
-  .ranking-row {
-    display: grid;
-    grid-template-columns: 50px 1fr 120px 100px;
-    gap: 16px;
-    padding: 16px 20px;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    transition: all 0.2s;
-  }
-
-  .ranking-row:hover {
-    background: rgba(254, 58, 0, 0.05);
-  }
-
-  .ranking-row:last-child {
-    border-bottom: none;
-  }
-
-  .ranking-row.me {
-    background: rgba(254, 58, 0, 0.1);
-    border-color: rgba(254, 58, 0, 0.3);
-  }
-
-  .ranking-pos {
-    font-weight: 900;
-    color: var(--orange);
-    font-size: 18px;
-    text-align: center;
-  }
-
-  .ranking-user {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .ranking-solved {
-    color: var(--muted);
-    text-align: center;
-  }
-
-  .ranking-score {
-    font-weight: 900;
-    color: var(--orange);
-    text-align: right;
-  }
-
-  .container {
-    padding: 40px 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 768px) {
-    .ranking-header {
-      flex-direction: column;
-    }
-
-    .ranking-stats {
-      width: 100%;
-      justify-content: space-around;
-    }
-
-    .ranking-table-header,
-    .ranking-row {
-      grid-template-columns: 35px 1fr 80px;
-      gap: 12px;
-    }
-
-    .ranking-row.rank-col-solved {
-      display: none;
-    }
-  }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="container">
-  <div class="ranking-header">
-    <div>
-      <h1>🏆 Ranking</h1>
-      <p class="muted">Posiciones en la competencia</p>
+<!-- Jumbotron-style header -->
+<div class="py-4 mb-4" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <h1 class="mb-2">🏆 Scoreboard</h1>
+    <p class="text-muted mb-0">Posiciones en la competencia</p>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="container mb-4">
+  <div class="row text-center">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="text-muted small mb-2">PARTICIPANTES</h5>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">{{ active_participants }}</p>
+        </div>
+      </div>
     </div>
-    <div class="ranking-stats">
-      <div class="ranking-stat">
-        <div class="ranking-stat-value">{{ active_participants }}</div>
-        <div class="ranking-stat-label">Participantes</div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="text-muted small mb-2">FLAGS CAPTURADAS</h5>
+          <p class="fs-3 fw-bold" style="color: var(--green); margin: 0;">{{ total_flags }}</p>
+        </div>
       </div>
-      <div class="ranking-stat">
-        <div class="ranking-stat-value">{{ total_flags }}</div>
-        <div class="ranking-stat-label">Flags Capturadas</div>
-      </div>
-      <div class="ranking-stat">
-        <div class="ranking-stat-value">{{ avg_score }}</div>
-        <div class="ranking-stat-label">Promedio Pts</div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="text-muted small mb-2">PUNTOS PROMEDIO</h5>
+          <p class="fs-3 fw-bold" style="color: var(--orange); margin: 0;">{{ avg_score }}</p>
+        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <div class="ranking-table">
-    <div class="ranking-table-header">
-      <div>#</div>
-      <div>Usuario</div>
-      <div>Resueltos</div>
-      <div>Puntos</div>
-    </div>
-
-    {% for row in board %}
-    <div class="ranking-row {% if row.is_me %}me{% endif %}">
-      <div class="ranking-pos">{{ row.rank }}</div>
-      <div class="ranking-user">{{ row.username }}{% if row.is_me %} (TÚ){% endif %}</div>
-      <div class="ranking-solved">{{ row.solved }}/{{ stats.total_challenges }}</div>
-      <div class="ranking-score">{{ row.score }}</div>
-    </div>
-    {% endfor %}
+<!-- Scoreboard table -->
+<div class="container pb-5">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead style="background: rgba(254, 58, 0, 0.05);">
+        <tr>
+          <th style="width: 60px;">Place</th>
+          <th class="text-start">User</th>
+          <th class="text-center">Score</th>
+          <th class="text-center">Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in board %}
+        <tr {% if row.is_me %}style="background: rgba(254, 58, 0, 0.1);"{% endif %}>
+          <th class="text-center fw-bold" style="color: var(--orange);">{{ row.rank }}</th>
+          <td class="text-start">
+            {{ row.username }}
+            {% if row.is_me %}<span class="badge bg-primary ms-2">tú</span>{% endif %}
+          </td>
+          <td class="text-center fw-bold" style="color: var(--orange);">{{ row.score }}</td>
+          <td class="text-center text-muted">{{ row.solved }}/{{ stats.total_challenges }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}
