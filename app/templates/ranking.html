@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (chartContainer && typeof echarts !== 'undefined') {
     var chart = echarts.init(chartContainer, null, { renderer: 'svg' });
 
-    // Get progression data from server
+    // Get progression data from server (percentage-based)
     var progressionData = {
       {% for username, progression in score_progression.items() %}
       '{{ username }}': {{ progression | tojson }},
@@ -40,40 +40,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // Create colors for users
     var colors = ['#fe3a00', '#ff6b38', '#ffa500', '#4fd163', '#65db72', '#7aa3ff', '#5a7cff', '#ffd280', '#ffb0a0', '#ff9896'];
 
-    // Find max challenge count for x-axis
-    var maxChallenges = 0;
-    users.forEach(function(user) {
-      if (progressionData[user]) {
-        maxChallenges = Math.max(maxChallenges, progressionData[user].length);
-      }
-    });
+    // X-axis labels (percentage milestones)
+    var xAxisData = ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
 
-    // Generate x-axis labels (challenge numbers)
-    var xAxisData = [];
-    for (var i = 1; i <= maxChallenges; i++) {
-      xAxisData.push('Flag ' + i);
-    }
-    if (maxChallenges === 0) {
-      xAxisData = ['No data'];
-    }
-
-    // Create series data using real progression
+    // Create series data using percentage-based progression
     var seriesData = [];
     users.forEach(function(user, idx) {
-      var userProgression = progressionData[user] || [];
-      var data = [];
-
-      if (userProgression.length === 0) {
-        data = [0];
-      } else {
-        userProgression.forEach(function(point) {
-          data.push(point.score);
-        });
-      }
+      var userProgression = progressionData[user] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
       seriesData.push({
         name: user,
-        data: data,
+        data: userProgression,
         type: 'line',
         smooth: 0.3,
         symbol: 'circle',

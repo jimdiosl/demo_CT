@@ -315,8 +315,16 @@ def get_scoreboard() -> list[sqlite3.Row]:
 
 
 def get_score_progression(limit: int = 10) -> dict:
-    """Get cumulative score progression over time for top N users."""
+    """Get cumulative score progression by percentage of flags for top N users."""
     db = get_db()
+
+    # Get total number of challenges
+    total_challenges = db.execute(
+        'SELECT COUNT(*) cnt FROM challenges'
+    ).fetchone()['cnt']
+
+    if total_challenges == 0:
+        return {}
 
     # Get top N users
     top_users = db.execute(
@@ -352,18 +360,33 @@ def get_score_progression(limit: int = 10) -> dict:
             (user_id,),
         ).fetchall()
 
-        # Build progression data: accumulate scores over time
-        progression = []
+        # Build progression data divided into 10 percentage points
+        progression = [0]  # Start at 0%
         cumulative_score = 0
+
+        # Calculate score at each 10% milestone
+        flags_per_segment = max(1, total_challenges / 10)
+        current_segment = 0
+
         for idx, solve in enumerate(solves):
             cumulative_score += solve['points']
-            progression.append({
-                'timestamp': solve['created_at'],
-                'score': cumulative_score,
-                'challenge_num': idx + 1
-            })
+            # Determine which segment this flag belongs to
+            segment = int((idx + 1) / flags_per_segment)
 
-        progression_data[username] = progression
+            # Fill in any skipped segments
+            while current_segment < segment and current_segment < 10:
+                current_segment += 1
+                progression.append(cumulative_score)
+
+            # Update the current segment
+            if segment < 10:
+                progression[segment] = cumulative_score
+
+        # Fill remaining segments with final score
+        while len(progression) <= 10:
+            progression.append(cumulative_score)
+
+        progression_data[username] = progression[:11]  # 0%, 10%, 20%, ..., 100%
 
     return progression_data
 
