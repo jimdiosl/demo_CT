@@ -4,10 +4,10 @@
 <!-- Welcome hero section -->
 <div class="py-5" style="background: var(--surface); border-bottom: 1px solid var(--border); text-align: center;">
   <div class="container-lg">
-    <h1 class="display-5 mb-3" style="color: #f0f4fb;">¡Hola, {{ stats.username }}! 👋</h1>
+    <h1 class="display-5 mb-3" style="color: #f0f4fb;">Bienvenido, {{ stats.username }}</h1>
     <p style="color: #c4d4ea; font-size: 16px; margin-bottom: 24px;">Continúa resolviendo desafíos y sube en el ranking</p>
     <a href="{{ url_for('challenges') }}" class="btn btn-primary btn-lg">
-      <i class="fas fa-puzzle-piece me-2"></i>Ver Desafíos
+      <i class="fas fa-flag me-2"></i>Ver Desafíos
     </a>
   </div>
 </div>
@@ -74,7 +74,7 @@
       <!-- Top 10 ranking -->
       <div class="card mb-4">
         <div class="card-body">
-          <h5 class="card-title mb-3">🏆 Top 10 Ranking</h5>
+          <h5 class="card-title mb-3">Top 10 Ranking</h5>
           <div style="font-size: 13px;">
             {% for row in scoreboard[:10] %}
             <div class="d-flex justify-content-between align-items-center pb-2 mb-2" style="border-bottom: 1px solid var(--border);">
@@ -94,7 +94,7 @@
       <!-- Event info -->
       <div class="card" style="background: rgba(74, 125, 255, 0.08); border-color: rgba(74, 125, 255, 0.3);">
         <div class="card-body">
-          <h6 class="card-title mb-3">📋 Evento</h6>
+          <h6 class="card-title mb-3">Evento</h6>
           <small class="text-muted">
             <div class="mb-2"><strong>Fecha:</strong><br>{{ event_info.date }}</div>
             <div class="mb-2"><strong>Hora:</strong><br>{{ event_info.time }}</div>
