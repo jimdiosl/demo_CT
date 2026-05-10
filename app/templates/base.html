@@ -12,31 +12,37 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   {% block extra_css %}{% endblock %}
 </head>
-<body style="padding-top: 32px;">
-  <!-- Navbar (Bootstrap 5 + CTFd pattern) -->
-  <nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="/">{{ event_info.conference }}</a>
-      {% if session.get('user_id') %}
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbars" aria-controls="navbars" aria-expanded="false" aria-label="Alternar navegación">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbars">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('challenges') }}">Desafíos</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('ranking') }}">Scoreboard</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('progress') }}">Mi Progreso</a></li>
-          {% if session.get('role') == 'teacher' %}
-          <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('teacher_panel') }}"><i class="fas fa-chalkboard-user me-1"></i>Panel Profesor</a></li>
-          {% endif %}
-        </ul>
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-1"></i>{{ session.get('username') }}</a></li>
-        </ul>
+<body>
+  <!-- Header Container (Navbar + Page Title) -->
+  <header style="background: var(--bg-secondary); position: sticky; top: 0; z-index: 1000;">
+    <!-- Navbar (Bootstrap 5 + CTFd pattern) -->
+    <nav class="navbar navbar-expand-md navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">{{ event_info.conference }}</a>
+        {% if session.get('user_id') %}
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbars" aria-controls="navbars" aria-expanded="false" aria-label="Alternar navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbars">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('challenges') }}">Desafíos</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('ranking') }}">Scoreboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('progress') }}">Mi Progreso</a></li>
+            {% if session.get('role') == 'teacher' %}
+            <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('teacher_panel') }}"><i class="fas fa-chalkboard-user me-1"></i>Panel Profesor</a></li>
+            {% endif %}
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-1"></i>{{ session.get('username') }}</a></li>
+          </ul>
+        </div>
+        {% endif %}
       </div>
-      {% endif %}
-    </div>
-  </nav>
+    </nav>
+
+    <!-- Page Header (injected by child templates) -->
+    {% block page_header %}{% endblock %}
+  </header>
 
   <!-- Flash messages (Bootstrap alerts) -->
   {% with messages = get_flashed_messages(with_categories=true) %}

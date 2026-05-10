@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<!-- Welcome hero section -->
-<div style="background: var(--surface); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 0; margin-bottom: 24px;">
+{% block page_header %}
+<div style="background: var(--surface); border-bottom: 1px solid var(--border); text-align: center; padding: 12px 0;">
   <div class="container-lg">
     <h1 style="color: #f0f4fb; font-size: 24px; margin: 0 0 4px 0;">Bienvenido, {{ stats.username }}</h1>
     <p style="color: #c4d4ea; font-size: 13px; margin: 0 0 12px 0;">Continúa resolviendo desafíos y sube en el ranking</p>
@@ -11,6 +10,9 @@
     </a>
   </div>
 </div>
+{% endblock %}
+
+{% block content %}
 
 <div class="container-lg py-5">
   <!-- Stats grid -->

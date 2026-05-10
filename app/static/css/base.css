@@ -89,9 +89,6 @@ body {
   background-color: var(--bg-secondary) !important;
 }
 
-.fixed-top {
-  z-index: 1000 !important;
-}
 
 .navbar-brand {
   font-size: 0.85rem !important;
