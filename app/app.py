@@ -748,7 +748,7 @@ def add_flag():
     db = get_db()
     data = request.form
 
-    required_fields = ['title', 'code', 'category', 'difficulty', 'points', 'objective', 'content', 'hint', 'flag', 'solution']
+    required_fields = ['title', 'code', 'category', 'difficulty', 'points', 'objective', 'content', 'hint', 'flag']
     for field in required_fields:
         if not data.get(field, '').strip():
             return jsonify({'error': f'Campo requerido: {field}'}), 400
@@ -763,8 +763,6 @@ def add_flag():
     content = data.get('content', '').strip()
     hint = data.get('hint', '').strip()
     flag = data.get('flag', '').strip()
-    solution = data.get('solution', '').strip()
-    download_file = data.get('download_file', 'NONE').strip() or 'NONE'
 
     try:
         points = int(points)
@@ -782,16 +780,16 @@ def add_flag():
                 UPDATE challenges SET
                     title = ?, category = ?, difficulty = ?, points = ?,
                     summary = ?, objective = ?, content = ?,
-                    hint = ?, flag = ?, solution = ?, download_file = ?
+                    hint = ?, flag = ?
                 WHERE code = ?
-            ''', (title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file, code))
+            ''', (title, category, difficulty, points, summary, objective, content, hint, flag, code))
             status = 'actualizado'
         else:
             db.execute('''
                 INSERT INTO challenges
-                (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file))
+                (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag))
             status = 'creado'
 
         db.commit()

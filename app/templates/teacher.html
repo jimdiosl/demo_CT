@@ -85,38 +85,31 @@
 
       <div>
         <label>Resumen</label>
-        <input type="text" name="summary" placeholder="Descripción corta">
+        <input type="text" name="summary" placeholder="Descripción corta (opcional)">
       </div>
 
       <div>
         <label>Objetivo *</label>
-        <textarea name="objective" placeholder="¿Qué debe lograr el usuario?" required></textarea>
+        <textarea name="objective" placeholder="¿Qué debe lograr el jugador?" required></textarea>
       </div>
 
       <div>
         <label>Contenido *</label>
-        <textarea name="content" placeholder="Detalles del desafío" required></textarea>
+        <textarea name="content" placeholder="Detalles del desafío, información o instrucciones" required></textarea>
       </div>
 
       <div>
         <label>Pista *</label>
-        <textarea name="hint" placeholder="Una pista para ayudar" required></textarea>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <div>
-          <label>Flag *</label>
-          <input type="text" name="flag" placeholder="flag{respuesta}" required>
-        </div>
-        <div>
-          <label>Archivo para descargar</label>
-          <input type="text" name="download_file" placeholder="archivo.zip o NONE">
-        </div>
+        <textarea name="hint" placeholder="Ayuda para resolver el desafío" required></textarea>
       </div>
 
       <div>
-        <label>Solución *</label>
-        <textarea name="solution" placeholder="Explicación de cómo resolver" required></textarea>
+        <label>Flag (respuesta correcta) *</label>
+        <input type="text" name="flag" placeholder="flag{respuesta}" required>
+      </div>
+
+      <div style="background: rgba(255, 176, 32, 0.08); border: 1px solid rgba(255, 176, 32, 0.2); border-radius: 8px; padding: 12px; font-size: 12px; color: #c4d4ea; margin-bottom: 8px;">
+        <strong style="color: #ffd280;">Nota sobre archivos:</strong> Si este desafío requiere un archivo para descargar, súbelo manualmente a la carpeta <code style="background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 3px;">app/static/downloads/</code> y luego edita el desafío indicando el nombre del archivo.
       </div>
 
       <div style="display:flex; gap:8px;">
