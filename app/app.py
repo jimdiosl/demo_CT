@@ -6,7 +6,7 @@ from pathlib import Path
 from functools import wraps
 from datetime import datetime
 
-from flask import Flask, flash, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, flash, g, jsonify, redirect, render_template, request, session, url_for, send_file
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,7 +34,7 @@ CHALLENGES = [
         'content': 'El sistema valida un PIN numérico de 4 dígitos. Observa las pistas y prueba combinaciones de forma inteligente.',
         'hint': 'Empieza por patrones repetidos y secuencias comunes.',
         'flag': 'flag{ctf_bruteforce_2026}', 'solution': 'Probar el rango 0000-9999 o priorizar secuencias comunes hasta encontrar el PIN válido.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'reverse-shell-url', 'code': 'F02', 'title': 'Reverse Shell (URL)', 'category': 'Web', 'difficulty': 'Fácil', 'points': 100,
@@ -43,7 +43,7 @@ CHALLENGES = [
         'content': 'Se captura la petición GET /ping?host=%24%28cat%20%2Fflag.txt%29. ¿Qué comando real se intentó ejecutar?',
         'hint': 'Decodifica la URL antes de interpretar el contenido.',
         'flag': 'flag{rev_url_2026}', 'solution': 'Decodificar %24%28cat%20%2Fflag.txt%29 da $(cat /flag.txt).',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'crypto-stego', 'code': 'F03', 'title': 'Cripto - Esteganografía', 'category': 'Criptografía', 'difficulty': 'Fácil', 'points': 100,
@@ -52,7 +52,7 @@ CHALLENGES = [
         'content': 'Mensaje: F a L s i A g d o O c H u I l d D a E. Solo algunos caracteres importan.',
         'hint': 'Observa las mayúsculas.',
         'flag': 'flag{stego_caps_lock}', 'solution': 'Tomar solo las mayúsculas produce FLAGHIDE.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'osint', 'code': 'F04', 'title': 'OSINT', 'category': 'Forense / OSINT', 'difficulty': 'Fácil', 'points': 100,
@@ -61,7 +61,7 @@ CHALLENGES = [
         'content': 'La pista pública del reto dice: "El usuario dejó su alias en todas partes: futuro.hacker.pe". ¿Cuál es el alias central?',
         'hint': 'No busques más allá del texto visible.',
         'flag': 'flag{futuro.hacker.pe}', 'solution': 'El alias explícito es futuro.hacker.pe.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'insecure-login', 'code': 'F05', 'title': 'Web (Insecure Login)', 'category': 'Web', 'difficulty': 'Fácil', 'points': 100,
@@ -70,7 +70,7 @@ CHALLENGES = [
         'content': 'El backend compara usuario=admin y clave=admin123 en cliente antes de bloquear la vista. ¿Qué flag devuelve al ingresar correctamente?',
         'hint': 'Es un reto conceptual, no necesitas explotar nada más.',
         'flag': 'flag{client_side_auth}', 'solution': 'La debilidad es la validación del lado cliente; la flag del flujo es flag{client_side_auth}.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'xss-reflected', 'code': 'F06', 'title': 'XSS (Reflejado)', 'category': 'Web', 'difficulty': 'Fácil', 'points': 100,
@@ -79,7 +79,7 @@ CHALLENGES = [
         'content': 'Campo vulnerable: /search?q=. El payload mínimo debe disparar alert(1).',
         'hint': 'Piensa en una etiqueta script básica.',
         'flag': 'flag{xss_reflected_ok}', 'solution': 'Un payload representativo es <script>alert(1)</script>.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'sql-injection', 'code': 'F07', 'title': 'SQL Injection', 'category': 'Web', 'difficulty': 'Intermedio', 'points': 150,
@@ -87,7 +87,7 @@ CHALLENGES = [
         'objective': 'Determinar el payload clásico que convierte la condición en verdadera.',
         'content': "Consulta vulnerable: SELECT * FROM users WHERE username = '$USER' AND password = '$PASS'",
         'hint': 'Usa un payload corto en el campo password.',
-        'flag': "flag{sqli_or_1_eq_1}", 'solution': "Un ejemplo clásico es ' OR '1'='1", 'kind': 'text'
+        'flag': "flag{sqli_or_1_eq_1}", 'solution': "Un ejemplo clásico es ' OR '1'='1", 'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'race-condition', 'code': 'F08', 'title': 'Race Condition', 'category': 'Explotación', 'difficulty': 'Intermedio', 'points': 150,
@@ -96,7 +96,7 @@ CHALLENGES = [
         'content': 'Un endpoint verifica saldo > 0 y luego descuenta en procesos separados. Dos solicitudes simultáneas permiten doble canje.',
         'hint': 'Piensa en TOCTOU.',
         'flag': 'flag{race_toctou}', 'solution': 'Es un caso clásico de Time Of Check To Time Of Use.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'file-upload-bypass', 'code': 'F09', 'title': 'File Upload (Bypass)', 'category': 'Web', 'difficulty': 'Intermedio', 'points': 150,
@@ -105,7 +105,7 @@ CHALLENGES = [
         'content': 'El filtro solo bloquea archivos que terminan exactamente en .php. ¿Qué nombre podría evadirlo?',
         'hint': 'Añade una extensión permitida después.',
         'flag': 'flag{shell.php.jpg}', 'solution': 'Un ejemplo común es shell.php.jpg si el servidor valida mal la extensión.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'idor', 'code': 'F10', 'title': 'IDOR', 'category': 'Web', 'difficulty': 'Intermedio', 'points': 150,
@@ -114,7 +114,7 @@ CHALLENGES = [
         'content': 'Perfil propio: /invoice?id=1001. Cambiar a /invoice?id=1002 muestra datos de otro usuario.',
         'hint': 'La vulnerabilidad está en el control de autorización.',
         'flag': 'flag{idor_invoice_1002}', 'solution': 'Manipular identificadores predecibles sin control de acceso produce un IDOR.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'csrf', 'code': 'F11', 'title': 'CSRF', 'category': 'Web', 'difficulty': 'Intermedio', 'points': 150,
@@ -123,7 +123,7 @@ CHALLENGES = [
         'content': 'El formulario de cambio de correo no usa token y acepta POST autenticado desde otro sitio.',
         'hint': 'Falta un mecanismo anti-CSRF.',
         'flag': 'flag{missing_csrf_token}', 'solution': 'La mitigación clave es un token CSRF vinculado a la sesión.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'command-injection', 'code': 'F12', 'title': 'Command Injection', 'category': 'Explotación', 'difficulty': 'Avanzado', 'points': 200,
@@ -132,7 +132,7 @@ CHALLENGES = [
         'content': 'El backend ejecuta ping -c 1 <host>. Necesitas concatenar un segundo comando para leer /flag.txt.',
         'hint': 'Usa ; o && según el caso.',
         'flag': 'flag{cmd_cat_flag}', 'solution': 'Un payload ilustrativo es 127.0.0.1;cat /flag.txt',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'ssrf', 'code': 'F13', 'title': 'SSRF', 'category': 'Web', 'difficulty': 'Avanzado', 'points': 200,
@@ -141,7 +141,7 @@ CHALLENGES = [
         'content': 'La aplicación obtiene una URL remota enviada por el usuario. El recurso sensible vive en http://169.254.169.254/latest/meta-data/',
         'hint': 'Piensa en metadatos cloud.',
         'flag': 'flag{ssrf_metadata_internal}', 'solution': 'El SSRF apunta a 169.254.169.254 para acceder a metadatos internos.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'logic-2fa-bypass', 'code': 'F14', 'title': 'Logic Flaw (2FA Bypass)', 'category': 'Lógica', 'difficulty': 'Avanzado', 'points': 200,
@@ -150,7 +150,7 @@ CHALLENGES = [
         'content': 'Tras login exitoso, el servidor marca session["authenticated"]=true antes de validar el código 2FA.',
         'hint': 'El problema es de orden en el flujo.',
         'flag': 'flag{2fa_flow_bypass}', 'solution': 'Nunca debe marcarse la sesión como autenticada antes de completar el segundo factor.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
     {
         'slug': 'jwt-none', 'code': 'F15', 'title': 'JWT (None Algorithm)', 'category': 'Criptografía', 'difficulty': 'Avanzado', 'points': 200,
@@ -159,7 +159,7 @@ CHALLENGES = [
         'content': 'El verificador acepta tokens con header {"alg":"none"}.',
         'hint': 'Nunca debe permitirse ese valor en producción.',
         'flag': 'flag{jwt_none_alg}', 'solution': 'Aceptar alg=none permite falsificar tokens sin firma.',
-        'kind': 'text'
+        'kind': 'text', 'download_file': 'NONE'
     },
 ]
 
@@ -185,6 +185,10 @@ def init_db() -> None:
     cur = conn.cursor()
     cur.executescript(
         '''
+        DROP TABLE IF EXISTS solves;
+        DROP TABLE IF EXISTS challenges;
+        DROP TABLE IF EXISTS users;
+
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT UNIQUE NOT NULL,
@@ -206,7 +210,8 @@ def init_db() -> None:
             content TEXT NOT NULL,
             hint TEXT NOT NULL,
             flag TEXT NOT NULL,
-            solution TEXT NOT NULL
+            solution TEXT NOT NULL,
+            download_file TEXT DEFAULT 'NONE'
         );
 
         CREATE TABLE IF NOT EXISTS solves (
@@ -216,7 +221,6 @@ def init_db() -> None:
             submitted_flag TEXT NOT NULL,
             is_correct INTEGER NOT NULL,
             created_at TEXT NOT NULL,
-            UNIQUE(user_id, challenge_id, is_correct) ON CONFLICT IGNORE,
             FOREIGN KEY(user_id) REFERENCES users(id),
             FOREIGN KEY(challenge_id) REFERENCES challenges(id)
         );
@@ -234,8 +238,8 @@ def init_db() -> None:
     cur.executemany(
         '''
         INSERT OR IGNORE INTO challenges
-        (slug, code, title, category, difficulty, points, summary, objective, content, hint, flag, solution)
-        VALUES (:slug, :code, :title, :category, :difficulty, :points, :summary, :objective, :content, :hint, :flag, :solution)
+        (slug, code, title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file)
+        VALUES (:slug, :code, :title, :category, :difficulty, :points, :summary, :objective, :content, :hint, :flag, :solution, :download_file)
         ''',
         CHALLENGES,
     )
@@ -265,6 +269,17 @@ def teacher_required(view):
 def current_user_stats(user_id: int) -> dict:
     db = get_db()
     user = db.execute('SELECT username, role FROM users WHERE id = ?', (user_id,)).fetchone()
+    if not user:
+        return {
+            'username': 'Unknown',
+            'role': 'student',
+            'total_challenges': 0,
+            'max_points': 0,
+            'solved': 0,
+            'score': 0,
+            'progress': 0,
+            'recent': [],
+        }
     totals = db.execute('SELECT COUNT(*) total, COALESCE(SUM(points),0) max_points FROM challenges').fetchone()
     solved = db.execute(
         '''
@@ -325,7 +340,7 @@ def get_score_progression(limit: int = 10) -> dict:
     ).fetchone()['cnt']
 
     if total_challenges == 0:
-        return {}
+        return {'progression': {}, 'max_percentage': 0}
 
     # Get top N users
     top_users = db.execute(
@@ -361,31 +376,59 @@ def get_score_progression(limit: int = 10) -> dict:
             (user_id,),
         ).fetchall()
 
+        # Calculate user's current progress percentage
+        num_completed = len(solves)
+        user_progress_pct = (num_completed / total_challenges) * 100
+        user_max_segment = int(user_progress_pct / 10)
+
         # Build progression array with 11 elements (0%, 10%, ..., 100%)
         progression = [None] * 11
         progression[0] = 0  # Start at 0%
         cumulative_score = 0
 
-        # Calculate score at each 10% milestone
-        flags_per_segment = max(1, total_challenges / 10)
-        last_segment = 0
+        if solves:
+            # Get all solves and their positions
+            points = []  # List of (segment_index, cumulative_score)
 
-        for idx, solve in enumerate(solves):
-            cumulative_score += solve['points']
-            # Determine which segment this flag belongs to (0-10)
-            segment = int((idx + 1) / flags_per_segment)
-            segment = min(segment, 10)  # Cap at segment 10 (100%)
+            for idx, solve in enumerate(solves):
+                cumulative_score += solve['points']
 
-            # Update progression up to current segment
-            for i in range(last_segment + 1, segment + 1):
-                progression[i] = cumulative_score
+                # Position this flag in the user's progress range (0 to user_max_segment)
+                flag_progress_ratio = (idx + 1) / num_completed if num_completed > 0 else 0
+                segment = int(flag_progress_ratio * user_max_segment)
+                segment = min(max(1, segment), user_max_segment)
 
-            last_segment = segment
+                points.append((segment, cumulative_score))
 
-        # Keep None values after the last segment to cut off the line
+            # Fill progression with interpolation between points, up to user_max_segment only
+            if points:
+                for i in range(1, user_max_segment + 1):
+                    # Find which two points this index falls between
+                    before = None
+                    after = None
+
+                    for seg, score in points:
+                        if seg <= i:
+                            before = (seg, score)
+                        if seg > i and after is None:
+                            after = (seg, score)
+
+                    if before and after:
+                        # Interpolate between before and after
+                        start_seg, start_score = before
+                        end_seg, end_score = after
+                        ratio = (i - start_seg) / (end_seg - start_seg)
+                        progression[i] = int(start_score + (end_score - start_score) * ratio)
+                    elif before:
+                        # Use last known value
+                        progression[i] = before[1]
+
         progression_data[username] = progression
 
-    return progression_data
+    # Always show full scale from 0% to 100% on X-axis
+    max_percentage = 10
+
+    return {'progression': progression_data, 'max_percentage': max_percentage}
 
 
 def get_category_progress(user_id: int) -> list[dict]:
@@ -608,7 +651,9 @@ def ranking():
     ).fetchall()
     max_cat = max((r['total_solves'] for r in category_stats), default=1) or 1
 
-    score_progression = get_score_progression(10)
+    progression_data = get_score_progression(10)
+    score_progression = progression_data['progression']
+    max_progression_pct = progression_data['max_percentage']
 
     return render_template(
         'ranking.html',
@@ -621,6 +666,7 @@ def ranking():
         category_stats=category_stats,
         max_cat=max_cat,
         score_progression=score_progression,
+        max_progression_pct=max_progression_pct,
     )
 
 
@@ -695,6 +741,65 @@ def teacher_panel():
     return render_template('teacher.html', challenges=challenges)
 
 
+@app.route('/teacher/add-flag', methods=['POST'])
+@login_required
+@teacher_required
+def add_flag():
+    db = get_db()
+    data = request.form
+
+    required_fields = ['title', 'code', 'category', 'difficulty', 'points', 'objective', 'content', 'hint', 'flag', 'solution']
+    for field in required_fields:
+        if not data.get(field, '').strip():
+            return jsonify({'error': f'Campo requerido: {field}'}), 400
+
+    title = data.get('title', '').strip()
+    code = data.get('code', '').strip()
+    category = data.get('category', '').strip()
+    difficulty = data.get('difficulty', '').strip()
+    points = data.get('points', '0')
+    summary = data.get('summary', '').strip()
+    objective = data.get('objective', '').strip()
+    content = data.get('content', '').strip()
+    hint = data.get('hint', '').strip()
+    flag = data.get('flag', '').strip()
+    solution = data.get('solution', '').strip()
+    download_file = data.get('download_file', 'NONE').strip() or 'NONE'
+
+    try:
+        points = int(points)
+    except ValueError:
+        return jsonify({'error': 'Puntos debe ser un número'}), 400
+
+    slug = title.lower().replace(' ', '-')
+    slug = re.sub(r'[^a-z0-9-]', '', slug)
+
+    existing = db.execute('SELECT id FROM challenges WHERE code = ?', (code,)).fetchone()
+
+    try:
+        if existing:
+            db.execute('''
+                UPDATE challenges SET
+                    title = ?, category = ?, difficulty = ?, points = ?,
+                    summary = ?, objective = ?, content = ?,
+                    hint = ?, flag = ?, solution = ?, download_file = ?
+                WHERE code = ?
+            ''', (title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file, code))
+            status = 'actualizado'
+        else:
+            db.execute('''
+                INSERT INTO challenges
+                (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag, solution, download_file))
+            status = 'creado'
+
+        db.commit()
+        return jsonify({'success': True, 'status': status, 'message': f'Desafío {status}'}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+
 @app.route('/api/scoreboard')
 @login_required
 def api_scoreboard():
@@ -702,6 +807,50 @@ def api_scoreboard():
     for idx, row in enumerate(get_scoreboard(), start=1):
         data.append({'rank': idx, 'username': row['username'], 'score': row['score'], 'solved': row['solved']})
     return jsonify(data)
+
+
+@app.route('/download/<slug>')
+@login_required
+def download_challenge_file(slug: str):
+    db = get_db()
+    challenge = db.execute('SELECT * FROM challenges WHERE slug = ?', (slug,)).fetchone()
+    if not challenge:
+        flash('Desafío no encontrado', 'danger')
+        return redirect(url_for('challenges'))
+
+    download_file = challenge['download_file'] if challenge else None
+    if not download_file or download_file == 'NONE':
+        flash('Este desafío no tiene archivos para descargar', 'warning')
+        return redirect(url_for('challenge_detail', slug=slug))
+
+    file_path = BASE_DIR / 'static' / 'downloads' / download_file
+    if not file_path.exists():
+        flash('Archivo no encontrado', 'danger')
+        return redirect(url_for('challenge_detail', slug=slug))
+
+    return send_file(file_path, as_attachment=True)
+
+
+@app.route('/debug/ranking')
+@login_required
+def debug_ranking():
+    """Debug endpoint to show ranking data"""
+    db = get_db()
+    stats = current_user_stats(session['user_id'])
+    scoreboard = get_scoreboard()
+    progression_data = get_score_progression(10)
+
+    # Convert stats (remove 'recent' which contains Row objects)
+    stats_dict = {k: v for k, v in stats.items() if k != 'recent'}
+
+    return {
+        'stats': stats_dict,
+        'scoreboard': [dict(row) for row in scoreboard],
+        'score_progression': progression_data['progression'],
+        'max_progression_pct': progression_data['max_percentage'],
+        'users_count': len(scoreboard),
+        'has_scores': any(row['score'] > 0 for row in scoreboard),
+    }
 
 
 @app.route('/health')

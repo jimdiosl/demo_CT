@@ -78,6 +78,10 @@ body {
 /* ========================================
    LAYOUT
    ======================================== */
+header {
+  margin-bottom: 24px;
+}
+
 .navbar {
   background: var(--bg-secondary) !important;
   border-bottom: 1px solid var(--border) !important;

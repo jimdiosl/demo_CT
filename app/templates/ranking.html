@@ -13,10 +13,10 @@
 
 <!-- Score progression graph -->
 <div class="container-lg mb-4">
-  <div class="card" style="background: var(--surface); border-color: var(--border); height: 400px;">
+  <div class="card" style="background: var(--surface); border-color: var(--border);">
     <div class="card-body">
-      <h6 style="color: #7a8ea8; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px;">Score Progression</h6>
-      <div id="score-graph" style="width: 100%; height: 330px;"></div>
+      <h6 style="color: #7a8ea8; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px;">Progresión de Puntos por Usuario</h6>
+      <div id="score-graph" style="width: 100%; height: 400px;"></div>
     </div>
   </div>
 </div>
@@ -24,31 +24,73 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   var chartContainer = document.getElementById('score-graph');
-  if (chartContainer && typeof echarts !== 'undefined') {
+  if (!chartContainer) return;
+
+  // Get progression data
+  var progressionData = {
+    {% for username, progression in score_progression.items() %}
+    '{{ username }}': {{ progression | tojson }},
+    {% endfor %}
+  };
+
+  var users = [
+    {% for row in board[:10] %}'{{ row.username }}'{% if not loop.last %}, {% endif %}{% endfor %}
+  ];
+
+  // Check if we have any users with scores > 0
+  var hasData = false;
+  var maxScore = 0;
+  for (var user of users) {
+    var prog = progressionData[user];
+    if (prog) {
+      for (var val of prog) {
+        if (val !== null && val > 0) {
+          hasData = true;
+          maxScore = Math.max(maxScore, val);
+        }
+      }
+    }
+  }
+
+  // If no data, show message
+  if (!hasData) {
+    chartContainer.innerHTML = '<div style="text-align: center; padding: 80px 20px; color: #c4d4ea; font-size: 14px;">Completa algunas flags para ver el gráfico de progreso</div>';
+    return;
+  }
+
+  if (typeof echarts !== 'undefined') {
     var chart = echarts.init(chartContainer, null, { renderer: 'svg' });
-
-    // Get progression data from server (percentage-based)
-    var progressionData = {
-      {% for username, progression in score_progression.items() %}
-      '{{ username }}': {{ progression | tojson }},
-      {% endfor %}
-    };
-
-    // Get top 10 users in order
-    var users = [
-      {% for row in board[:10] %}'{{ row.username }}'{% if not loop.last %}, {% endif %}{% endfor %}
-    ];
 
     // Create colors for users
     var colors = ['#fe3a00', '#ff6b38', '#ffa500', '#4fd163', '#65db72', '#7aa3ff', '#5a7cff', '#ffd280', '#ffb0a0', '#ff9896'];
 
-    // X-axis always shows 0% to 100%
-    var xAxisData = ['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
+    // X-axis: Porcentaje dinámico basado en máximo progreso
+    var maxPct = {{ max_progression_pct }};
+    var xAxisData = [];
+    for (var i = 0; i <= maxPct && i <= 10; i++) {
+      xAxisData.push((i * 10) + '%');
+    }
+    // Si no hay progreso, mostrar al menos 0-10%
+    if (xAxisData.length === 0) {
+      xAxisData = ['0%'];
+    }
 
-    // Create series data using percentage-based progression
+    // Create series data - líneas que suben con los puntos acumulados
     var seriesData = [];
     users.forEach(function(user, idx) {
-      var userProgression = progressionData[user] || [0, null, null, null, null, null, null, null, null, null, null];
+      var fullProgression = progressionData[user] || [0, null, null, null, null, null, null, null, null, null, null];
+
+      // Find the last non-null index for this user
+      var lastValidIdx = 0;
+      for (var i = fullProgression.length - 1; i >= 0; i--) {
+        if (fullProgression[i] !== null) {
+          lastValidIdx = i;
+          break;
+        }
+      }
+
+      // Slice up to the last valid index + 1 to show the complete line
+      var userProgression = fullProgression.slice(0, lastValidIdx + 1);
 
       seriesData.push({
         name: user,
@@ -58,16 +100,18 @@ document.addEventListener('DOMContentLoaded', function() {
         symbol: 'circle',
         symbolSize: 6,
         itemStyle: {
-          color: colors[idx % colors.length]
+          color: colors[idx % colors.length],
+          borderColor: '#fff',
+          borderWidth: 2
         },
         lineStyle: {
           color: colors[idx % colors.length],
-          width: 3
+          width: 2.5
         },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: colors[idx % colors.length] + '40' },
-            { offset: 1, color: colors[idx % colors.length] + '00' }
+            { offset: 0, color: colors[idx % colors.length] + '30' },
+            { offset: 1, color: colors[idx % colors.length] + '05' }
           ])
         }
       });
@@ -77,15 +121,23 @@ document.addEventListener('DOMContentLoaded', function() {
       backgroundColor: 'transparent',
       textStyle: { color: '#c4d4ea', fontFamily: 'sans-serif' },
       grid: {
-        left: 60,
-        right: 20,
-        top: 50,
-        bottom: 50,
+        left: 70,
+        right: 30,
+        top: 40,
+        bottom: 60,
         containLabel: false,
         backgroundColor: 'transparent'
       },
       xAxis: {
         type: 'category',
+        name: 'Progreso de Flags Completadas',
+        nameLocation: 'middle',
+        nameGap: 30,
+        nameTextStyle: {
+          color: '#7a8ea8',
+          fontSize: 12,
+          fontWeight: 'bold'
+        },
         data: xAxisData,
         boundaryGap: false,
         axisLine: {
@@ -95,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function() {
         axisLabel: {
           color: '#7a8ea8',
           fontSize: 12,
-          margin: 8
+          margin: 10
         },
         splitLine: {
           show: true,
@@ -104,8 +156,14 @@ document.addEventListener('DOMContentLoaded', function() {
       },
       yAxis: {
         type: 'value',
-        name: 'Score',
-        nameTextStyle: { color: '#7a8ea8', fontSize: 12 },
+        name: 'Puntos Totales',
+        nameLocation: 'middle',
+        nameGap: 50,
+        nameTextStyle: {
+          color: '#7a8ea8',
+          fontSize: 12,
+          fontWeight: 'bold'
+        },
         axisLine: {
           show: true,
           lineStyle: { color: '#1e2d42', width: 1 }
@@ -126,6 +184,15 @@ document.addEventListener('DOMContentLoaded', function() {
         borderColor: '#fe3a00',
         borderWidth: 1,
         textStyle: { color: '#f0f4fb', fontSize: 12 },
+        formatter: function(params) {
+          var result = params[0].axisValue + '<br/>';
+          params.forEach(function(param) {
+            if (param.value !== null) {
+              result += '<span style="color:' + param.color + '">●</span> ' + param.seriesName + ': ' + param.value + ' pts<br/>';
+            }
+          });
+          return result;
+        },
         axisPointer: {
           type: 'cross',
           lineStyle: { color: '#fe3a00', width: 1 }
