@@ -741,63 +741,6 @@ def teacher_panel():
     return render_template('teacher.html', challenges=challenges)
 
 
-@app.route('/teacher/add-flag', methods=['POST'])
-@login_required
-@teacher_required
-def add_flag():
-    db = get_db()
-    data = request.form
-
-    required_fields = ['title', 'code', 'category', 'difficulty', 'points', 'objective', 'content', 'hint', 'flag']
-    for field in required_fields:
-        if not data.get(field, '').strip():
-            return jsonify({'error': f'Campo requerido: {field}'}), 400
-
-    title = data.get('title', '').strip()
-    code = data.get('code', '').strip()
-    category = data.get('category', '').strip()
-    difficulty = data.get('difficulty', '').strip()
-    points = data.get('points', '0')
-    summary = data.get('summary', '').strip()
-    objective = data.get('objective', '').strip()
-    content = data.get('content', '').strip()
-    hint = data.get('hint', '').strip()
-    flag = data.get('flag', '').strip()
-
-    try:
-        points = int(points)
-    except ValueError:
-        return jsonify({'error': 'Puntos debe ser un número'}), 400
-
-    slug = title.lower().replace(' ', '-')
-    slug = re.sub(r'[^a-z0-9-]', '', slug)
-
-    existing = db.execute('SELECT id FROM challenges WHERE code = ?', (code,)).fetchone()
-
-    try:
-        if existing:
-            db.execute('''
-                UPDATE challenges SET
-                    title = ?, category = ?, difficulty = ?, points = ?,
-                    summary = ?, objective = ?, content = ?,
-                    hint = ?, flag = ?
-                WHERE code = ?
-            ''', (title, category, difficulty, points, summary, objective, content, hint, flag, code))
-            status = 'actualizado'
-        else:
-            db.execute('''
-                INSERT INTO challenges
-                (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (code, slug, title, category, difficulty, points, summary, objective, content, hint, flag))
-            status = 'creado'
-
-        db.commit()
-        return jsonify({'success': True, 'status': status, 'message': f'Desafío {status}'}), 200
-    except Exception as e:
-        return jsonify({'error': str(e)}), 400
-
-
 @app.route('/api/scoreboard')
 @login_required
 def api_scoreboard():

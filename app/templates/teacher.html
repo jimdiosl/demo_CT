@@ -44,83 +44,6 @@
 
   {# Toolbar #}
   <div class="teacher-toolbar card" style="padding:12px 16px;">
-    <input id="searchInput" placeholder="Buscar desafío..." oninput="filterCards()" style="max-width:260px;">
-    <button class="btn btn-primary btn-sm" onclick="toggleAddFlagForm()">+ Agregar Flag</button>
-  </div>
-
-  {# Add Flag Form #}
-  <div id="addFlagForm" class="card" style="display:none; margin-bottom:20px; padding:20px;">
-    <h3>Agregar Nuevo Desafío</h3>
-    <form id="flagForm" style="display:grid; gap:12px;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <div>
-          <label>Título *</label>
-          <input type="text" name="title" placeholder="Nombre del desafío" required>
-        </div>
-        <div>
-          <label>Código *</label>
-          <input type="text" name="code" placeholder="ej: CRYPTO_001" required>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
-        <div>
-          <label>Categoría *</label>
-          <input type="text" name="category" placeholder="ej: Criptografía" required>
-        </div>
-        <div>
-          <label>Dificultad *</label>
-          <select name="difficulty" required>
-            <option value="">Seleccionar...</option>
-            <option value="Fácil">Fácil</option>
-            <option value="Intermedio">Intermedio</option>
-            <option value="Avanzado">Avanzado</option>
-          </select>
-        </div>
-        <div>
-          <label>Puntos *</label>
-          <input type="number" name="points" placeholder="100" min="1" required>
-        </div>
-      </div>
-
-      <div>
-        <label>Resumen</label>
-        <input type="text" name="summary" placeholder="Descripción corta (opcional)">
-      </div>
-
-      <div>
-        <label>Objetivo *</label>
-        <textarea name="objective" placeholder="¿Qué debe lograr el jugador?" required></textarea>
-      </div>
-
-      <div>
-        <label>Contenido *</label>
-        <textarea name="content" placeholder="Detalles del desafío, información o instrucciones" required></textarea>
-      </div>
-
-      <div>
-        <label>Pista *</label>
-        <textarea name="hint" placeholder="Ayuda para resolver el desafío" required></textarea>
-      </div>
-
-      <div>
-        <label>Flag (respuesta correcta) *</label>
-        <input type="text" name="flag" placeholder="flag{respuesta}" required>
-      </div>
-
-      <div style="background: rgba(255, 176, 32, 0.08); border: 1px solid rgba(255, 176, 32, 0.2); border-radius: 8px; padding: 12px; font-size: 12px; color: #c4d4ea; margin-bottom: 8px;">
-        <strong style="color: #ffd280;">Nota sobre archivos:</strong> Si este desafío requiere un archivo para descargar, súbelo manualmente a la carpeta <code style="background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 3px;">app/static/downloads/</code> y luego edita el desafío indicando el nombre del archivo.
-      </div>
-
-      <div style="display:flex; gap:8px;">
-        <button type="submit" class="btn btn-success">Guardar Desafío</button>
-        <button type="button" class="btn btn-secondary" onclick="toggleAddFlagForm()">Cancelar</button>
-      </div>
-    </form>
-  </div>
-
-  {# Filter Pills #}
-  <div class="teacher-toolbar card" style="padding:12px 16px;">
     <div class="diff-pills">
       <button class="diff-pill active" data-diff="todos" onclick="filterDiff(this)">Todos</button>
       <button class="diff-pill" data-diff="fácil" onclick="filterDiff(this)">Fácil</button>
@@ -189,15 +112,6 @@ function toggleCard(header) {
   chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
 }
 
-function toggleAddFlagForm() {
-  const form = document.getElementById('addFlagForm');
-  form.style.display = form.style.display === 'none' ? 'block' : 'none';
-  if (form.style.display !== 'none') {
-    document.getElementById('flagForm').reset();
-    document.getElementById('flagForm').querySelector('input').focus();
-  }
-}
-
 let activeDiff = 'todos';
 
 function filterDiff(btn) {
@@ -217,29 +131,5 @@ function applyFilters() {
     card.style.display = (matchQ && matchD) ? '' : 'none';
   });
 }
-
-document.getElementById('flagForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const formData = new FormData(document.getElementById('flagForm'));
-
-  try {
-    const response = await fetch('/teacher/add-flag', {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      alert('Desafío ' + result.status + ' correctamente');
-      toggleAddFlagForm();
-      location.reload();
-    } else {
-      alert('Error: ' + result.error);
-    }
-  } catch (error) {
-    alert('Error al guardar: ' + error.message);
-  }
-});
 </script>
 {% endblock %}
