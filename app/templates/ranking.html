@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="fh-page-hero">
+  <div class="container-lg d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="fh-kicker mb-2">Competencia en vivo</div>
+      <h1>Ranking</h1>
+      <p>Posiciones en tiempo real. El puntaje neto descuenta las pistas compradas.</p>
+    </div>
+    {% if session.get('role') == 'teacher' %}
+    <a href="{{ url_for('ranking_export_csv') }}" class="btn btn-primary"><i class="fas fa-file-csv"></i>Exportar CSV</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-lg py-4">
+  <div class="fh-metric-grid mb-3">
+    <div class="fh-metric"><i class="fa-solid fa-users"></i><small>Participantes activos</small><strong>{{ active_participants }}</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-flag-checkered"></i><small>Flags capturadas</small><strong>{{ total_flags }}</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-chart-simple"></i><small>Promedio</small><strong>{{ avg_score }}</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-star"></i><small>Reto popular</small><strong style="font-size:20px;">{{ top_challenge.title if top_challenge else '—' }}</strong></div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body p-4">
+      <div class="fh-section-title"><h2>Progresión de puntos</h2><span class="fh-kicker">Top 10</span></div>
+      <div id="score-graph" style="width:100%;height:390px;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="text-center" style="width:80px;">#</th>
+              <th>Usuario</th>
+              <th class="text-center">Puntaje neto</th>
+              <th class="text-center">Puntaje bruto</th>
+              <th class="text-center">Pistas</th>
+              <th class="text-center">Flags</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in board %}
+            <tr {% if row.is_me %}style="background: rgba(254,58,0,.14);"{% endif %}>
+              <td class="text-center"><span class="fh-rank-num mx-auto">{{ row.rank }}</span></td>
+              <td class="fw-bold">{{ row.username }} {% if row.is_me %}<span class="badge text-bg-warning ms-2">tú</span>{% endif %}</td>
+              <td class="text-center fh-orange fw-bold">{{ row.score }}</td>
+              <td class="text-center">{{ row.raw_score }}</td>
+              <td class="text-center" style="color:var(--yellow);">-{{ row.hint_penalty }}</td>
+              <td class="text-center">{{ row.solved }}/{{ stats.total_challenges }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const chartContainer = document.getElementById('score-graph');
+  if (!chartContainer) return;
+  const progressionData = {
+    {% for username, progression in score_progression.items() %}
+    {{ username|tojson }}: {{ progression | tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+  };
+  const users = [{% for row in board[:10] %}{{ row.username|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}];
+  let hasData = false;
+  users.forEach((user) => (progressionData[user] || []).forEach((v) => { if (v && v > 0) hasData = true; }));
+  if (!hasData) {
+    chartContainer.innerHTML = '<div class="text-center text-muted" style="padding:120px 20px;">Completa algunas flags para ver el gráfico de progreso.</div>';
+    return;
+  }
+  if (typeof echarts === 'undefined') return;
+  const chart = echarts.init(chartContainer, null, { renderer: 'svg' });
+  const colors = ['#fe3a00', '#ff6a2b', '#ffd166', '#4fd163', '#7cff8a', '#6aa6ff', '#b18cff', '#ff7ac8', '#ffaaa7', '#c8d1df'];
+  const xAxisData = ['0%','10%','20%','30%','40%','50%','60%','70%','80%','90%','100%'];
+  const seriesData = users.map((user, idx) => ({
+    name: user,
+    data: progressionData[user] || [0],
+    type: 'line',
+    smooth: 0.32,
+    symbol: 'circle',
+    symbolSize: 7,
+    itemStyle: { color: colors[idx % colors.length], borderColor: '#fff', borderWidth: 2 },
+    lineStyle: { color: colors[idx % colors.length], width: 3 },
+    areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:colors[idx % colors.length]+'33'},{offset:1,color:colors[idx % colors.length]+'06'}]) }
+  }));
+  chart.setOption({
+    backgroundColor: 'transparent',
+    textStyle: { color: '#c8d1df', fontFamily: 'Inter, sans-serif' },
+    grid: { left: 52, right: 24, top: 55, bottom: 52 },
+    xAxis: { type: 'category', data: xAxisData, boundaryGap: false, axisLine: { lineStyle: { color: 'rgba(255,255,255,.16)' } }, axisLabel: { color: '#8993a6' }, splitLine: { show: true, lineStyle: { color: 'rgba(255,255,255,.06)', type: 'dashed' } } },
+    yAxis: { type: 'value', axisLine: { lineStyle: { color: 'rgba(255,255,255,.16)' } }, axisLabel: { color: '#8993a6' }, splitLine: { show: true, lineStyle: { color: 'rgba(255,255,255,.07)', type: 'dashed' } } },
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,13,25,.96)', borderColor: '#fe3a00', textStyle: { color: '#f8fafc' } },
+    legend: { type: 'scroll', top: 8, right: 12, textStyle: { color: '#c8d1df' } },
+    series: seriesData
+  });
+  window.addEventListener('resize', () => chart.resize());
+});
+</script>
+{% endblock %}

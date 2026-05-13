@@ -1,0 +1,56 @@
+services:
+  ctf:
+    build: .
+    container_name: ctf_app
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - TEACHER_PASSWORD=${TEACHER_PASSWORD}
+      - STUDENT1_PASSWORD=${STUDENT1_PASSWORD}
+      - STUDENT2_PASSWORD=${STUDENT2_PASSWORD}
+      - PORT=8000
+      - RESET_DB=${RESET_DB:-0}
+      - CTF_FLAGS_FILE=/app/app/private/flags.json
+      - GENERATE_FLAGS_IF_MISSING=${GENERATE_FLAGS_IF_MISSING:-1}
+      - EVENT_TZ=${EVENT_TZ:-America/Lima}
+      - EVENT_END_AT=${EVENT_END_AT}
+      - EVENT_DATE_LABEL=${EVENT_DATE_LABEL:-16 de mayo}
+      - EVENT_TIME_LABEL=${EVENT_TIME_LABEL:-De 8:30 a 13:00 horas}
+      - EVENT_LOCATION=${EVENT_LOCATION:-ULima, Auditorio O}
+      - LOGIN_RATE_LIMIT=${LOGIN_RATE_LIMIT:-5}
+      - LOGIN_RATE_WINDOW_SECONDS=${LOGIN_RATE_WINDOW_SECONDS:-300}
+      - FLAG_RATE_LIMIT=${FLAG_RATE_LIMIT:-8}
+      - FLAG_RATE_WINDOW_SECONDS=${FLAG_RATE_WINDOW_SECONDS:-60}
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-2}
+    volumes:
+      - ctf_data:/app/app/data
+      - ctf_private:/app/app/private
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:alpine
+    container_name: ctf_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./app/static:/app/static:ro
+      # Para HTTPS con Let's Encrypt descomenta estas líneas:
+      # - ./certbot/conf:/etc/letsencrypt:ro
+      # - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      ctf:
+        condition: service_healthy
+
+volumes:
+  ctf_data:
+    driver: local
+  ctf_private:
+    driver: local

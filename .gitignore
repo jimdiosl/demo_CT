@@ -1,0 +1,7 @@
+.env
+*.env
+__pycache__/
+*.pyc
+app/data/*.db
+app/private/flags.json
+app/private/*.secret.json

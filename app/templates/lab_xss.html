@@ -1,0 +1,24 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>XSS reflejado</h1>
+    <p>El parámetro <code>q</code> se refleja sin sanitización de forma intencional. Objetivo: disparar <code>alert(1)</code>.</p>
+  </div>
+  <div class="card lab-card"><div class="card-body p-4">
+    <form method="get" class="d-flex flex-column gap-3">
+      <label class="form-label lab-label" for="q">Buscar</label>
+      <input id="q" name="q" class="form-control" placeholder="payload XSS" value="{{ q }}">
+      <button class="btn btn-primary">Reflejar búsqueda</button>
+    </form>
+    <div class="mt-4">
+      <div class="lab-label mb-2">Resultado reflejado vulnerable</div>
+      <div class="lab-terminal">Resultado para: {{ q|safe }}</div>
+    </div>
+    {% if flag %}
+    <div class="flag-reveal mt-4"><div class="lab-label mb-2">Flag del reto</div><code style="font-size:18px;color:#91f0a0;">{{ flag }}</code></div>
+    <a class="btn btn-primary mt-3" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">Volver y enviar flag</a>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

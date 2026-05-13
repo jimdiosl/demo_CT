@@ -1,0 +1,17 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>Command Injection</h1>
+    <p>Simulador seguro: intenta concatenar un segundo comando para leer <code>/flag.txt</code>. No se ejecutan comandos reales del sistema.</p>
+  </div>
+  <div class="card lab-card"><div class="card-body p-4">
+    <form method="post" class="d-flex flex-column gap-3">
+      <label class="form-label lab-label" for="host">Host</label>
+      <input id="host" name="host" class="form-control" placeholder="127.0.0.1" value="{{ host }}" {% if event_closed %}disabled{% endif %}>
+      <button class="btn btn-primary" {% if event_closed %}disabled{% endif %}>Ejecutar ping simulado</button>
+    </form>
+    {% if output %}<div class="mt-4"><div class="lab-label mb-2">Salida</div><div class="lab-terminal">{{ output }}</div></div>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

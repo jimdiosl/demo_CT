@@ -1,0 +1,20 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>SQL Injection</h1>
+    <p>Omitir autenticación en una base SQLite efímera usando una consulta vulnerable.</p>
+  </div>
+  <div class="card lab-card"><div class="card-body p-4">
+    {% if message %}<div class="alert alert-warning">{{ message }}</div>{% endif %}
+    <form method="post" class="row g-3">
+      <div class="col-md-6"><label class="form-label lab-label">Username</label><input name="username" class="form-control" value="admin" {% if event_closed %}disabled{% endif %}></div>
+      <div class="col-md-6"><label class="form-label lab-label">Password</label><input name="password" class="form-control" placeholder="payload" {% if event_closed %}disabled{% endif %}></div>
+      <div class="col-12"><button class="btn btn-primary" {% if event_closed %}disabled{% endif %}>Probar login vulnerable</button></div>
+    </form>
+    {% if query %}
+    <div class="mt-4"><div class="lab-label mb-2">Consulta generada</div><div class="lab-terminal">{{ query }}</div></div>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

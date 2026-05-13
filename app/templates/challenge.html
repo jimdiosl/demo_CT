@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="fh-page-hero">
+  <div class="container-lg d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="fh-kicker mb-2">{{ challenge.code }} · {{ challenge.category }}</div>
+      <h1>{{ challenge.title }}</h1>
+      <p>{{ challenge.difficulty }} · {{ challenge.points }} pts · Pista: -{{ challenge.hint_cost }} pts</p>
+    </div>
+    <a href="{{ url_for('challenges') }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i>Volver a desafíos</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-lg pb-5 pt-4">
+  {% if event_closed %}
+  <div class="alert alert-warning"><i class="fas fa-lock me-2"></i>El evento está cerrado. Puedes revisar los retos, pero no se aceptan nuevas flags ni compras de pistas.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+            <div>
+              <span class="fh-challenge-code">{{ challenge.code }}</span>
+              <h2 class="challenge-title h1 mb-2">{{ challenge.title }}</h2>
+              <div class="challenge-meta d-flex flex-wrap gap-2">
+                <span class="badge text-bg-dark"><i class="fas fa-layer-group me-1"></i>{{ challenge.category }}</span>
+                <span class="badge text-bg-dark"><i class="fas fa-signal me-1"></i>{{ challenge.difficulty }}</span>
+                <span class="badge text-bg-dark"><i class="fas fa-lightbulb me-1"></i>Pista: -{{ challenge.hint_cost }} pts</span>
+              </div>
+            </div>
+            <div class="text-md-end">
+              <div style="font-size:42px;font-weight:950;color:var(--orange);line-height:1;">{{ challenge.points }}</div>
+              <small class="text-muted">puntos</small>
+              {% if already_solved %}<div class="mt-2"><span class="badge text-bg-success">✓ Resuelto</span></div>{% endif %}
+            </div>
+          </div>
+          <p class="text-muted mb-0">{{ challenge.summary }}</p>
+        </div>
+      </div>
+
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="section-title">Objetivo</h3>
+          <p class="challenge-description mb-0">{{ challenge.objective }}</p>
+        </div>
+      </div>
+
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="section-title">Contenido</h3>
+          <p class="challenge-description">{{ challenge.content }}</p>
+          {% if '<' in challenge.content or 'SELECT' in challenge.content or 'http' in challenge.content %}
+          <div class="code-block p-3 mt-3">{{ challenge.content }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="section-title">Laboratorio web</h3>
+          <div class="lab-callout d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 rounded-4">
+            <div>
+              <strong>Ruta habilitada:</strong> <code>{{ challenge.lab_path }}</code><br>
+              <small class="text-muted">Resuelve el laboratorio y copia la flag que se muestre.</small>
+            </div>
+            <a href="{{ challenge.lab_path }}" class="btn btn-primary"><i class="fas fa-flask"></i>Abrir laboratorio</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card challenge-card">
+        <div class="card-body p-4">
+          <h3 class="section-title">Pista con costo</h3>
+          {% if purchased_hint %}
+          <div class="hint-box p-3 rounded-3">
+            <strong>Pista desbloqueada:</strong> {{ challenge.hint }}
+            <div class="mt-2 text-muted">Costo aplicado: -{{ purchased_hint.cost }} puntos.</div>
+          </div>
+          {% else %}
+          <div class="hint-box p-3 rounded-3 mb-3">
+            <strong>Pista bloqueada.</strong> Puedes desbloquearla por <b>{{ challenge.hint_cost }} puntos</b>. El descuento se reflejará en el ranking neto.
+          </div>
+          <form method="post">
+            <input type="hidden" name="action" value="buy_hint">
+            <button type="submit" class="btn btn-secondary" {% if event_closed %}disabled{% endif %}><i class="fas fa-key"></i>Comprar pista</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="h5 mb-3">Enviar flag</h3>
+          {% if already_solved %}
+          <div class="alert alert-success py-2"><i class="fa-solid fa-check me-2"></i>¡Desafío completado!</div>
+          {% endif %}
+          <form method="post" class="d-flex flex-column gap-3">
+            <input type="hidden" name="action" value="submit_flag">
+            <div>
+              <label for="flag" class="form-label">Flag</label>
+              <input type="text" id="flag" name="flag" class="form-control" placeholder="flag{...}" required {% if already_solved or event_closed %}disabled{% endif %}>
+            </div>
+            <button type="submit" class="btn btn-primary" {% if already_solved or event_closed %}disabled{% endif %}><i class="fas fa-paper-plane"></i>Enviar flag</button>
+          </form>
+        </div>
+      </div>
+
+      {% if challenge.download_file and challenge.download_file != 'NONE' %}
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="h5 mb-3">Descargar archivos</h3>
+          <a href="{{ url_for('download_challenge_file', slug=challenge.slug) }}" class="btn btn-primary w-100"><i class="fas fa-download"></i>Descargar</a>
+          <small class="text-muted d-block mt-2">{{ challenge.download_file }}</small>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card challenge-card mb-4">
+        <div class="card-body p-4">
+          <h3 class="h5 mb-3">Información</h3>
+          <div class="d-grid gap-2 small">
+            <div class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2"><span class="text-muted">Código</span><strong>{{ challenge.code }}</strong></div>
+            <div class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2"><span class="text-muted">Categoría</span><strong>{{ challenge.category }}</strong></div>
+            <div class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2"><span class="text-muted">Dificultad</span><strong>{{ challenge.difficulty }}</strong></div>
+            <div class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2"><span class="text-muted">Puntos</span><strong class="fh-orange">{{ challenge.points }}</strong></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Pista</span><strong>-{{ challenge.hint_cost }} pts</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fh-terminal">
+        <div class="fh-terminal-head"><span>reto</span><span>{{ challenge.code }}</span></div>
+        <pre>$ open {{ challenge.lab_path }}
+$ submit flag{...}
+$ status {% if already_solved %}solved{% else %}pending{% endif %}</pre>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

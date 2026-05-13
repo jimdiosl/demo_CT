@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block page_header %}
+<div class="fh-page-hero">
+  <div class="container-lg d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="fh-kicker mb-2">Laboratorio web</div>
+      <h1>{{ challenge.title }}</h1>
+      <p>{{ challenge.code }} · {{ challenge.category }} · Ruta práctica Futuro Hacker</p>
+    </div>
+    <a href="{{ url_for('challenge_detail', slug=challenge.slug) }}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i>Volver al reto</a>
+  </div>
+</div>
+{% endblock %}

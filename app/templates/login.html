@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="fh-login-shell">
+  <div class="container-lg fh-login-grid">
+    <aside class="fh-poster" aria-label="Afiche Futuro Hacker">
+      <img class="fh-wawa" src="{{ url_for('static', filename='img/fh-wawa.png') }}" alt="Combi Futuro Hacker">
+      <div class="fh-kicker">Conferencia {{ event_info.conference }}</div>
+      <img class="fh-lockup mt-2" src="{{ url_for('static', filename='img/fh-lockup.png') }}" alt="Futuro Hacker Lima">
+
+      <div class="fh-poster-meta">
+        <div class="fh-poster-meta-item"><i class="fa-regular fa-calendar-days"></i><strong>{{ event_info.date }}</strong></div>
+        <div class="fh-poster-meta-item"><i class="fa-regular fa-clock"></i><strong>{{ event_info.time }}</strong></div>
+        <div class="fh-poster-meta-item"><i class="fa-solid fa-location-dot"></i><strong>{{ event_info.location }}</strong></div>
+      </div>
+
+      <div class="fh-poster-section">
+        <div class="fh-kicker mb-2">Organizado por Universidad de Lima</div>
+        <h2>Plataforma CTF online</h2>
+        <p>Ambiente web para resolver retos, validar flags, consultar ranking y seguir el progreso durante el evento.</p>
+      </div>
+
+      <div class="fh-feature-box">
+        <div><i class="fa-solid fa-circle-check"></i> {{ event_info.max_flags }} retos seleccionados</div>
+        <div><i class="fa-solid fa-circle-check"></i> Laboratorios web por vulnerabilidad</div>
+        <div><i class="fa-solid fa-circle-check"></i> Sistema de puntuación, pistas y ranking</div>
+        <div><i class="fa-solid fa-circle-check"></i> Evidencias exportables para seguimiento académico</div>
+      </div>
+
+      <div class="fh-flags-mini">
+        <h3><i class="fa-solid fa-flag me-2"></i>{{ event_info.max_flags }} flags disponibles</h3>
+        <table aria-label="Listado temático de retos">
+          <tbody>
+            <tr><td>F01</td><td>BRUTEFORCE</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F02</td><td>REVERSE SHELL (URL)</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F03</td><td>CRIPTO - ESTEGANOGRAFÍA</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F04</td><td>OSINT</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F05</td><td>WEB (INSECURE LOGIN)</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F06</td><td>XSS REFLEJADO</td><td>FÁCIL</td><td>100</td></tr>
+            <tr><td>F07</td><td>SQL INJECTION</td><td>INTERMEDIO</td><td>150</td></tr>
+            <tr><td>F08</td><td>RACE CONDITION</td><td>INTERMEDIO</td><td>150</td></tr>
+            <tr><td>F09</td><td>FILE UPLOAD BYPASS</td><td>INTERMEDIO</td><td>150</td></tr>
+            <tr><td>F10</td><td>IDOR</td><td>INTERMEDIO</td><td>150</td></tr>
+            <tr><td>F11</td><td>CSRF</td><td>INTERMEDIO</td><td>150</td></tr>
+            <tr><td>F12</td><td>COMMAND INJECTION</td><td>AVANZADO</td><td>200</td></tr>
+            <tr><td>F13</td><td>SSRF</td><td>AVANZADO</td><td>200</td></tr>
+            <tr><td>F14</td><td>LOGIC FLAW (2FA BYPASS)</td><td>AVANZADO</td><td>200</td></tr>
+            <tr><td>F15</td><td>JWT (NONE ALGORITHM)</td><td>AVANZADO</td><td>200</td></tr>
+          </tbody>
+        </table>
+        <div class="total"><span>Total: {{ event_info.max_flags }} flags</span><span>Puntaje máximo: 2100</span></div>
+      </div>
+    </aside>
+
+    <div class="d-flex flex-column gap-3">
+      <div class="card fh-auth-card">
+        <div class="card-body">
+          <img class="fh-auth-logo" src="{{ url_for('static', filename='img/ulima-logo.svg') }}" alt="Universidad de Lima">
+          <div class="fh-auth-title">
+            <span class="pulse"></span>
+            <div>
+              <h1 class="h4 mb-0">Acceso Futuro Hacker</h1>
+              <small class="text-muted">Plataforma CTF · Release académico</small>
+            </div>
+          </div>
+          <p class="text-muted mb-4">Ingresa con tu usuario asignado o crea una cuenta de participante para iniciar la competencia.</p>
+
+          <form method="post">
+            <div class="mb-3">
+              <label for="username" class="form-label">Usuario</label>
+              <input type="text" class="form-control" id="username" name="username" placeholder="tu_usuario" autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Contraseña</label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-right-to-bracket"></i>Iniciar sesión</button>
+          </form>
+
+          <div class="fh-separator"></div>
+
+          <h2 class="h6 mb-3 text-uppercase">Registro de participante</h2>
+          <form method="post" action="{{ url_for('register') }}">
+            <div class="mb-3">
+              <label for="new_username" class="form-label">Nuevo usuario</label>
+              <input type="text" class="form-control" id="new_username" name="username" placeholder="elige_un_usuario" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="new_password" class="form-label">Nueva contraseña</label>
+              <input type="password" class="form-control" id="new_password" name="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-secondary w-100"><i class="fa-solid fa-user-plus"></i>Crear cuenta</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="fh-auth-note">
+        <i class="fa-solid fa-shield-halved me-2 fh-orange"></i>
+        Evento académico. Usa únicamente los laboratorios y rutas habilitadas dentro de esta plataforma.
+      </div>
+
+      <div class="fh-terminal">
+        <div class="fh-terminal-head"><span>terminal web</span><span>status: online</span></div>
+        <pre>$ whoami
+alumno_ctf
+$ ./futuro-hacker
+aprende - explota - resuelve - captura_la_flag</pre>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

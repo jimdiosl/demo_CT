@@ -1,0 +1,17 @@
+{
+  "bruteforce": "flag{cambie_esta_flag_f01}",
+  "reverse-shell-url": "flag{cambie_esta_flag_f02}",
+  "crypto-stego": "flag{cambie_esta_flag_f03}",
+  "osint": "flag{cambie_esta_flag_f04}",
+  "insecure-login": "flag{cambie_esta_flag_f05}",
+  "xss-reflected": "flag{cambie_esta_flag_f06}",
+  "sql-injection": "flag{cambie_esta_flag_f07}",
+  "race-condition": "flag{cambie_esta_flag_f08}",
+  "file-upload-bypass": "flag{cambie_esta_flag_f09}",
+  "idor": "flag{cambie_esta_flag_f10}",
+  "csrf": "flag{cambie_esta_flag_f11}",
+  "command-injection": "flag{cambie_esta_flag_f12}",
+  "ssrf": "flag{cambie_esta_flag_f13}",
+  "logic-2fa-bypass": "flag{cambie_esta_flag_f14}",
+  "jwt-none": "flag{cambie_esta_flag_f15}"
+}

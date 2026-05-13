@@ -1,0 +1,22 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>{{ challenge.title }}</h1>
+    <p>{{ lab.prompt }}</p>
+  </div>
+  <div class="card lab-card">
+    <div class="card-body p-4">
+      {% if result %}<div class="alert alert-danger">{{ result }}</div>{% endif %}
+      <form method="post" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label lab-label" for="answer">Respuesta del laboratorio</label>
+          <input id="answer" name="answer" class="form-control" placeholder="{{ lab.placeholder }}" required {% if event_closed %}disabled{% endif %}>
+        </div>
+        <button class="btn btn-primary" {% if event_closed %}disabled{% endif %}>Validar laboratorio</button>
+      </form>
+      <div class="mt-4 lab-muted">Cuando el laboratorio se resuelve, se muestra una flag privada cargada desde el archivo seguro o variables de entorno.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

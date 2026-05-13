@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">{% endblock %}
+{% block content %}
+<div class="teacher-shell">
+
+  <a class="back-link" href="{{ url_for('dashboard') }}" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;transition:color .2s;padding:6px 0;text-decoration:none;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+      <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Volver al dashboard
+  </a>
+
+  {# Header #}
+  <div class="teacher-header-card card">
+    <div>
+      <h1>Panel del Profesor</h1>
+      <p>Soluciones, flags privadas cargadas desde entorno/archivo seguro y evidencias académicas del evento.</p>
+    </div>
+    <div class="teacher-stats">
+      <div class="teacher-stat">
+        <strong>{{ challenges|length }}</strong>
+        <span>Desafíos</span>
+      </div>
+      <div class="teacher-stat">
+        <strong style="color:#65db72;">
+          {% set easy = challenges|selectattr('difficulty','equalto','Fácil')|list|length %}{{ easy }}
+        </strong>
+        <span>Fáciles</span>
+      </div>
+      <div class="teacher-stat">
+        <strong style="color:#ffd280;">
+          {% set mid = challenges|selectattr('difficulty','equalto','Intermedio')|list|length %}{{ mid }}
+        </strong>
+        <span>Intermedios</span>
+      </div>
+      <div class="teacher-stat">
+        <strong style="color:#ffb2b0;">
+          {% set hard = challenges|selectattr('difficulty','equalto','Avanzado')|list|length %}{{ hard }}
+        </strong>
+        <span>Avanzados</span>
+      </div>
+    </div>
+  </div>
+
+  {# Toolbar #}
+  <div class="teacher-toolbar card" style="padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+    <div class="diff-pills">
+      <button class="diff-pill active" data-diff="todos" onclick="filterDiff(this)">Todos</button>
+      <button class="diff-pill" data-diff="fácil" onclick="filterDiff(this)">Fácil</button>
+      <button class="diff-pill" data-diff="intermedio" onclick="filterDiff(this)">Intermedio</button>
+      <button class="diff-pill" data-diff="avanzado" onclick="filterDiff(this)">Avanzado</button>
+    </div>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <a href="{{ url_for('ranking_export_csv') }}" class="btn btn-primary btn-sm"><i class="fas fa-file-csv me-2"></i>Exportar ranking CSV</a>
+      <input id="searchInput" class="form-control" style="max-width:280px;" type="search" placeholder="Buscar reto" oninput="filterCards()">
+    </div>
+  </div>
+
+  {# Challenge list #}
+  <div class="teacher-list" id="teacherList">
+    {% for ch in challenges %}
+    <article class="teacher-card card"
+      data-title="{{ ch.title|lower }}"
+      data-diff="{{ ch.difficulty|lower }}">
+
+      <div class="teacher-card-header" onclick="toggleCard(this)">
+        <div class="teacher-card-left">
+          <span class="teacher-code">{{ ch.code }}</span>
+          <div>
+            <div class="teacher-title">{{ ch.title }}</div>
+            <div class="teacher-category">{{ ch.category }}</div>
+          </div>
+        </div>
+        <div class="teacher-card-right">
+          <span class="teacher-pts">{{ ch.points }} pts</span>
+          <span class="tag tag-{{ ch.difficulty|lower|replace('á','a')|replace('é','e')|replace('í','i')|replace('ó','o')|replace('ú','u') }}">
+            {{ ch.difficulty }}
+          </span>
+          <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" style="transition:transform .2s;color:var(--muted);">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="teacher-card-body" style="display:none;">
+        <div>
+          <span class="teacher-field-label">Objetivo</span>
+          <div class="teacher-field-value">{{ ch.objective }}</div>
+        </div>
+        <div>
+          <span class="teacher-field-label">Pista orientadora</span>
+          <div class="teacher-field-value">{{ ch.hint }}</div>
+        </div>
+        <div class="teacher-full-width">
+          <span class="teacher-field-label">Solución resumida</span>
+          <div class="teacher-field-value">{{ ch.solution }}</div>
+        </div>
+        <div class="teacher-full-width">
+          <span class="teacher-field-label">Flag correcta</span>
+          <code class="teacher-flag">{{ ch.flag }}</code>
+        </div>
+      </div>
+
+    </article>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+function toggleCard(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron-icon');
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'grid';
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+let activeDiff = 'todos';
+
+function filterDiff(btn) {
+  document.querySelectorAll('.diff-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeDiff = btn.dataset.diff;
+  applyFilters();
+}
+
+function filterCards() { applyFilters(); }
+
+function applyFilters() {
+  const input = document.getElementById('searchInput');
+  const q = input ? input.value.toLowerCase() : '';
+  document.querySelectorAll('.teacher-card').forEach(card => {
+    const matchQ = !q || card.dataset.title.includes(q);
+    const matchD = activeDiff === 'todos' || card.dataset.diff === activeDiff;
+    card.style.display = (matchQ && matchD) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

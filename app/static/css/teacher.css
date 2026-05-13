@@ -1,0 +1,331 @@
+/* ========================================
+   TEACHER SHELL
+   ======================================== */
+.teacher-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-lg);
+}
+
+/* ========================================
+   TEACHER HEADER CARD
+   ======================================== */
+.teacher-header-card {
+  padding: var(--space-xl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-lg);
+  background: linear-gradient(135deg, rgba(254, 58, 0, 0.06), rgba(79, 209, 99, 0.02));
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  flex-wrap: wrap;
+}
+
+.teacher-header-card h1 {
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: var(--space-sm);
+  color: var(--text);
+}
+
+.teacher-header-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.teacher-stats {
+  display: flex;
+  gap: var(--space-lg);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.teacher-stat {
+  text-align: center;
+  padding: var(--space-lg);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all var(--transition-base);
+}
+
+.teacher-stat:hover {
+  border-color: var(--border-light);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+}
+
+.teacher-stat strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--orange);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.teacher-stat span {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+
+/* ========================================
+   FILTER / SEARCH BAR
+   ======================================== */
+.teacher-toolbar {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(0, 153, 255, 0.02), rgba(179, 102, 255, 0.01));
+  border: 1px solid var(--border);
+  padding: var(--space-lg);
+  border-radius: 14px;
+}
+
+.teacher-toolbar input {
+  max-width: 300px;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.diff-pills {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.diff-pill {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.diff-pill:hover {
+  border-color: rgba(254, 58, 0, 0.35);
+  color: var(--text);
+  background: rgba(254, 58, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   CHALLENGE LIST
+   ======================================== */
+.teacher-list { display: grid; gap: var(--space-lg); }
+
+.teacher-card {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  transition: all var(--transition-base);
+}
+
+.teacher-card:hover {
+  border-color: var(--border-light);
+  background: linear-gradient(135deg, rgba(254, 58, 0, 0.05), rgba(254, 58, 0, 0.01));
+}
+
+.teacher-card-header {
+  padding: var(--space-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.teacher-card-header:hover {
+  background: rgba(254, 58, 0, 0.05);
+}
+
+.teacher-card-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  flex: 1;
+}
+
+.teacher-code {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(254, 58, 0, 0.15), rgba(254, 58, 0, 0.08));
+  border: 1px solid rgba(254, 58, 0, 0.3);
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.teacher-body-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  flex: 1;
+}
+
+.teacher-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teacher-category {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.teacher-card-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-shrink: 0;
+}
+
+.teacher-pts {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.teacher-card-body {
+  padding: var(--space-xl);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg) var(--space-xl);
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.teacher-field-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--space-sm);
+  display: block;
+  position: relative;
+  padding-bottom: var(--space-xs);
+}
+
+.teacher-field-label::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+  height: 1.5px;
+  background: var(--orange);
+  border-radius: 1px;
+}
+
+.teacher-field-value {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.teacher-flag {
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 12px;
+  background: linear-gradient(135deg, rgba(79, 209, 99, 0.1), rgba(79, 209, 99, 0.05));
+  border: 1px solid rgba(79, 209, 99, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--green-light);
+  display: inline-block;
+  margin-top: var(--space-sm);
+  word-break: break-all;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.teacher-full-width { grid-column: 1 / -1; }
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 1024px) {
+  .teacher-card-body {
+    grid-template-columns: 1fr;
+  }
+  .teacher-full-width {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .teacher-shell { padding: var(--space-md); }
+  .teacher-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-lg);
+  }
+  .teacher-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .teacher-card-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .teacher-stats {
+    width: 100%;
+    flex-direction: column;
+  }
+  .teacher-stat { width: 100%; }
+  .teacher-card-body {
+    grid-template-columns: 1fr;
+  }
+  .teacher-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .teacher-toolbar input {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-shell { padding: var(--space-sm); }
+  .teacher-card-header {
+    padding: var(--space-md);
+  }
+  .teacher-card-body {
+    padding: var(--space-lg);
+  }
+}
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 11px;
+}

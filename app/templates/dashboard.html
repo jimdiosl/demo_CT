@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="fh-dashboard">
+  <div class="container-lg">
+    <div class="fh-dashboard-hero">
+      <div class="fh-dashboard-hero-content">
+        <div>
+          <div class="fh-kicker">{{ event_info.conference }} · {{ event_info.city }}</div>
+          <h1>¡Hola, {{ stats.username }}! 👋</h1>
+          <p>Continúa hackeando, resuelve laboratorios web y captura todas las flags.</p>
+          <div class="fh-metric-grid">
+            <div class="fh-metric"><i class="fa-solid fa-chart-line"></i><small>Puntos totales</small><strong>{{ stats.score }}</strong></div>
+            <div class="fh-metric"><i class="fa-solid fa-flag"></i><small>Flags capturadas</small><strong>{{ stats.solved }}/{{ stats.total_challenges }}</strong></div>
+            <div class="fh-metric"><i class="fa-solid fa-bolt"></i><small>Progreso</small><strong>{{ stats.progress }}%</strong></div>
+            <div class="fh-metric"><i class="fa-solid fa-fire"></i><small>Pistas usadas</small><strong>{{ stats.hint_penalty }} pts</strong></div>
+          </div>
+        </div>
+        <div class="text-lg-end">
+          <img src="{{ url_for('static', filename='img/fh-lockup.png') }}" alt="Futuro Hacker" style="width:260px;max-width:100%;filter:drop-shadow(0 20px 35px rgba(0,0,0,.5));">
+          <div class="mt-3"><a href="{{ url_for('challenges') }}" class="btn btn-primary"><i class="fas fa-flag"></i>Ver desafíos</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fh-dashboard-grid">
+      <div class="d-flex flex-column gap-3">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="fh-section-title">
+              <h2>Progreso por categoría</h2>
+              <span class="fh-kicker">{{ stats.progress }}% global</span>
+            </div>
+            {% for item in category_progress %}
+            <div class="fh-category-line">
+              <span>{{ item.category }}</span>
+              <strong>{{ item.solved }}/{{ item.total }}</strong>
+              <div class="fh-progress-track"><div class="fh-progress-fill" style="width: {{ item.percent }}%;"></div></div>
+              <small class="text-muted text-end">{{ item.percent }}%</small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="fh-section-title">
+              <h2>Desafíos destacados</h2>
+              <a href="{{ url_for('challenges') }}">Ver todos</a>
+            </div>
+            <div class="fh-challenge-grid">
+              {% for ch in challenges[:4] %}
+              <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="fh-challenge-mini">
+                <span class="icon">
+                  {% if 'SQL' in ch.title %}<i class="fa-solid fa-code"></i>{% elif 'XSS' in ch.title %}<i class="fa-solid fa-bug"></i>{% elif 'Cripto' in ch.title or 'JWT' in ch.title %}<i class="fa-solid fa-key"></i>{% elif 'Command' in ch.title %}<i class="fa-solid fa-terminal"></i>{% else %}<i class="fa-solid fa-flag"></i>{% endif %}
+                </span>
+                <h3>{{ ch.title }}</h3>
+                <p>{{ ch.summary }}</p>
+                <strong>{{ ch.points }} pts {% if ch.slug in solved_slugs %}· ✓{% endif %}</strong>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card fh-terminal-card">
+          <div class="card-body p-0">
+            <div class="fh-terminal">
+              <div class="fh-terminal-head"><span>terminal web</span><span>{{ stats.username }}@futuro-hacker</span></div>
+              <pre>$ ctf status
+flags_capturadas={{ stats.solved }}/{{ stats.total_challenges }}
+puntaje_neto={{ stats.score }}
+progreso={{ stats.progress }}%
+$ objetivo
+aprende - explota - resuelve - captura_la_flag</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="d-flex flex-column gap-3">
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="fh-section-title"><h3>Actividad reciente</h3></div>
+            {% if recent_activity %}
+              {% for item in recent_activity %}
+              <div class="fh-activity-item">
+                <div>
+                  <strong>{{ item.username }}</strong><br>
+                  <small class="text-muted">capturó {{ item.title }} · {{ item.created_at[:16].replace('T', ' ') }}</small>
+                </div>
+                <span class="fh-green">+{{ item.points }} pts</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted mb-0">Aún no hay actividad. Sé el primero en capturar una flag.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="fh-section-title"><h3>Ranking</h3><a href="{{ url_for('ranking') }}">Ver completo</a></div>
+            {% for row in scoreboard[:5] %}
+            <div class="fh-rank-item">
+              <div class="d-flex align-items-center gap-2">
+                <span class="fh-rank-num">{{ loop.index }}</span>
+                <span {% if row.username == stats.username %}class="fh-orange fw-bold"{% endif %}>{{ row.username }}</span>
+              </div>
+              <strong>{{ row.score }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body p-4">
+            <div class="fh-section-title"><h3>Evento</h3></div>
+            <div class="d-grid gap-2 text-muted small">
+              <div><i class="fa-regular fa-calendar-days me-2 fh-orange"></i>{{ event_info.date }}</div>
+              <div><i class="fa-regular fa-clock me-2 fh-orange"></i>{{ event_info.time }}</div>
+              <div><i class="fa-solid fa-location-dot me-2 fh-orange"></i>{{ event_info.location }}</div>
+              <div><i class="fa-solid fa-flag me-2 fh-orange"></i>{{ stats.total_challenges }} retos · {{ stats.max_points }} puntos máximos</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

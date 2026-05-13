@@ -1,0 +1,25 @@
+services:
+  ctf:
+    build: .
+    container_name: ctf_app_dev
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=dev-change-me
+      - TEACHER_PASSWORD=professor123
+      - STUDENT1_PASSWORD=student123
+      - STUDENT2_PASSWORD=student123
+      - PORT=8000
+      - RESET_DB=${RESET_DB:-0}
+      - CTF_FLAGS_FILE=/app/app/private/flags.json
+      - GENERATE_FLAGS_IF_MISSING=1
+      - EVENT_TZ=America/Lima
+      - EVENT_END_AT=${EVENT_END_AT}
+      - LOGIN_RATE_LIMIT=5
+      - LOGIN_RATE_WINDOW_SECONDS=300
+      - FLAG_RATE_LIMIT=8
+      - FLAG_RATE_WINDOW_SECONDS=60
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app/data:/app/app/data
+      - ./app/private:/app/app/private

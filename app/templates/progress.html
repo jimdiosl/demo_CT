@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="fh-page-hero">
+  <div class="container-lg d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="fh-kicker mb-2">Seguimiento personal</div>
+      <h1>Mi progreso</h1>
+      <p>{{ event_info.conference }} · {{ event_info.date }} · ranking actual #{{ my_rank }} de {{ total_participants }}</p>
+    </div>
+    <a href="{{ url_for('challenges') }}" class="btn btn-primary"><i class="fa-solid fa-flag"></i>Continuar retos</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-lg py-4">
+  <div class="fh-metric-grid mb-3">
+    <div class="fh-metric"><i class="fa-solid fa-star"></i><small>Puntos totales</small><strong>{{ stats.score }}</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-flag"></i><small>Flags capturadas</small><strong>{{ stats.solved }}/{{ stats.total_challenges }}</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-bolt"></i><small>Progreso</small><strong>{{ stats.progress }}%</strong></div>
+    <div class="fh-metric"><i class="fa-solid fa-trophy"></i><small>Posición</small><strong>#{{ my_rank }}</strong></div>
+  </div>
+
+  <div class="fh-dashboard-grid">
+    <div class="d-flex flex-column gap-3">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="fh-section-title"><h2>Progreso por categoría</h2></div>
+          {% for item in category_progress %}
+          <div class="fh-category-line">
+            <span>{{ item.category }}</span>
+            <strong>{{ item.solved }}/{{ item.total }}</strong>
+            <div class="fh-progress-track"><div class="fh-progress-fill" style="width: {{ item.percent }}%;"></div></div>
+            <small class="text-muted text-end">{{ item.percent }}%</small>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="fh-section-title"><h2>Historial de flags</h2><span class="fh-kicker">{{ solved|length }} capturadas</span></div>
+          {% if solved %}
+            {% for ch in solved %}
+            <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="fh-activity-item text-reset">
+              <div>
+                <span class="fh-challenge-code">{{ ch.code }}</span>
+                <strong class="ms-2">{{ ch.title }}</strong><br>
+                <small class="text-muted">{{ ch.category }} · {{ ch.difficulty }} · {{ ch.solved_at[:16].replace('T', ' ') }}</small>
+              </div>
+              <span class="fh-orange fw-bold">+{{ ch.points }} pts</span>
+            </a>
+            {% endfor %}
+          {% else %}
+            <div class="text-center p-4 text-muted">Aún no has capturado ninguna flag.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="d-flex flex-column gap-3">
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="fh-section-title"><h2>Logros</h2><span class="fh-kicker">{{ achievements|selectattr('unlocked')|list|length }}/{{ achievements|length }}</span></div>
+          <div class="d-grid gap-2">
+            {% for ach in achievements %}
+            <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="border:1px solid {% if ach.unlocked %}rgba(79,209,99,.32){% else %}rgba(255,255,255,.10){% endif %};background:{% if ach.unlocked %}rgba(79,209,99,.08){% else %}rgba(255,255,255,.035){% endif %};">
+              <div class="fh-rank-num" style="color:{% if ach.unlocked %}var(--green-2){% else %}var(--muted){% endif %};">{% if ach.unlocked %}✓{% else %}<i class="fa-solid fa-lock"></i>{% endif %}</div>
+              <div><strong>{{ ach.name }}</strong><br><small class="text-muted">{{ ach.desc }}</small></div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-4">
+          <div class="fh-section-title"><h2>Próximos retos</h2></div>
+          {% if unsolved %}
+            <div class="d-grid gap-2">
+              {% for ch in unsolved %}
+              <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="fh-challenge-card text-reset" style="min-height:auto;">
+                <div class="d-flex justify-content-between gap-2"><strong>{{ ch.title }}</strong><span class="fh-orange fw-bold">{{ ch.points }}p</span></div>
+                <small class="text-muted">{{ ch.category }} · {{ ch.difficulty }}</small>
+              </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center p-3 fh-green fw-bold">✓ ¡Completaste todos los desafíos!</div>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

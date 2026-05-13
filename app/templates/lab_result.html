@@ -1,0 +1,18 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>{{ title }}</h1>
+    <p>{{ explanation }}</p>
+  </div>
+  <div class="card lab-card">
+    <div class="card-body p-4">
+      <div class="flag-reveal mb-3">
+        <div class="lab-label mb-2">Flag del reto</div>
+        <code style="font-size:18px;color:#91f0a0;">{{ flag }}</code>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">Volver y enviar flag</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

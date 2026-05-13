@@ -1,0 +1,27 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>IDOR</h1>
+    <p>Modifica el parámetro <code>?id=</code> para solicitar otra factura.</p>
+  </div>
+  <div class="card lab-card"><div class="card-body p-4">
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      <a class="btn btn-secondary" href="{{ url_for('lab_idor') }}?id=1001">Factura 1001</a>
+      <a class="btn btn-secondary" href="{{ url_for('lab_idor') }}?id=1002">Factura 1002</a>
+    </div>
+    {% if invoice %}
+      <div class="lab-terminal">GET /lab/idor?id={{ invoice_id }}
+owner={{ invoice.owner }}
+amount={{ invoice.amount }}
+description={{ invoice.description }}</div>
+    {% else %}
+      <div class="alert alert-warning">Factura no encontrada.</div>
+    {% endif %}
+    {% if flag %}
+    <div class="flag-reveal mt-4"><div class="lab-label mb-2">Flag del reto</div><code style="font-size:18px;color:#91f0a0;">{{ flag }}</code></div>
+    <a class="btn btn-primary mt-3" href="{{ url_for('challenge_detail', slug=challenge.slug) }}">Volver y enviar flag</a>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

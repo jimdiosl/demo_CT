@@ -1,0 +1,17 @@
+{% extends 'lab_base.html' %}
+{% block content %}
+<div class="lab-shell">
+  <div class="lab-header">
+    <h1>Login inseguro</h1>
+    <p>Prueba credenciales débiles en este entorno de entrenamiento.</p>
+  </div>
+  <div class="card lab-card"><div class="card-body p-4">
+    {% if message %}<div class="alert alert-danger">{{ message }}</div>{% endif %}
+    <form method="post" class="row g-3">
+      <div class="col-md-6"><label class="form-label lab-label">Usuario</label><input name="username" class="form-control" placeholder="usuario" {% if event_closed %}disabled{% endif %}></div>
+      <div class="col-md-6"><label class="form-label lab-label">Clave</label><input name="password" type="password" class="form-control" placeholder="clave" {% if event_closed %}disabled{% endif %}></div>
+      <div class="col-12"><button class="btn btn-primary" {% if event_closed %}disabled{% endif %}>Ingresar</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

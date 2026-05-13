@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block page_header %}
+<div class="fh-page-hero">
+  <div class="container-lg d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <div class="fh-kicker mb-2">{{ event_info.title }}</div>
+      <h1>Desafíos</h1>
+      <p>{{ stats.solved }}/{{ stats.total_challenges }} completados · {{ stats.score }} pts · {{ stats.progress }}% de progreso</p>
+    </div>
+    <img src="{{ url_for('static', filename='img/fh-lockup.png') }}" alt="Futuro Hacker" style="width:220px;max-width:60%;filter:drop-shadow(0 18px 28px rgba(0,0,0,.45));">
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-lg pb-5 pt-3">
+  {% for category in categories %}
+  <section>
+    <div class="fh-category-heading"><span></span><h2>{{ category }}</h2></div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+      {% for ch in challenges %}
+        {% if ch.category == category %}
+        <div class="col">
+          <a href="{{ url_for('challenge_detail', slug=ch.slug) }}" class="text-reset">
+            <article class="fh-challenge-card {% if ch.slug in solved_slugs %}solved{% endif %}">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <span class="fh-challenge-code">{{ ch.code }}</span>
+                {% if ch.slug in solved_slugs %}<span class="fh-solved-ribbon">✓ Resuelto</span>{% endif %}
+              </div>
+              <h3 class="h5 mb-2">{{ ch.title }}</h3>
+              <p class="text-muted small mb-3">{{ ch.summary }}</p>
+              <div class="d-flex align-items-end justify-content-between gap-2 mt-auto">
+                <span class="fh-difficulty">{{ ch.difficulty }}</span>
+                <strong class="fh-orange">{{ ch.points }} pts</strong>
+              </div>
+            </article>
+          </a>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
